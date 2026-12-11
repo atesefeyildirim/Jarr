@@ -23,23 +23,40 @@ The architecture, sonic philosophy, and visual austerity of **Jarr O)))** draw d
 
 ### 3D Spectrum Surface Exports (`REC SURFACE`)
 
-| Harmonic Ridge Surface (`F#2` \| `93.8 Hz` \| `+4.7 dB` \| `84.73s`) | Transient Attack & Decay Mesh (`G#3` \| `210.9 Hz` \| `-12.4 dB` \| `38.64s`) |
+| Console Based Static Recording (`F#2` \| `93.8 Hz` \| `+4.7 dB` \| `84.73s`) | Karlheinz Stockhausen - 00'00'' (`G#3` \| `210.9 Hz` \| `-12.4 dB` \| `38.64s`) |
 | :---: | :---: |
-| ![3D Spectrum Surface - Harmonic Ridge](assets/surface-3d-harmonic-ridge.jpg) | ![3D Spectrum Surface - Transient Decay](assets/surface-3d-transient-decay.jpg) |
+| ![Console Based Static Recording Surface Sheet](assets/Console%20Based%20Static%20Recording%20%28Surface%20Sheet%29.jpg) | ![Karlheinz Stockhausen 00'00'' Surface Sheet](assets/Karlheinz%20Stockhausen%20-%2000%2700%27%27%20%28Surface%20Sheet%29.jpg) |
 
 ### High-Resolution Spectrogram Sheets (`REC SPEC`)
 
-| Synesthetic Multi-Stage Sweep (`F#2` \| `149 BPM` \| `85.38s`) | Logarithmic Pitch Glides & Harmonic Guides (`F#5` \| `98 BPM` \| `41.84s`) |
+| Console Based Recording (`F#2` \| `149 BPM` \| `85.38s`) | Console Based Static Recording 2 (`F#5` \| `98 BPM` \| `41.84s`) |
 | :---: | :---: |
-| ![Spectrogram Sheet - Synesthesia](assets/spectrogram-sheet-synesthesia-01.jpg) | ![Spectrogram Sheet - Harmonic Glides](assets/spectrogram-sheet-harmonic-glides.jpg) |
+| ![Console Based Recording Spectrogram Sheet](assets/Console%20Based%20Recording%20%28Spectrogram%20Sheet%29.jpg) | ![Console Based Static Recording 2 Spectrogram Sheet](assets/Console%20Based%20Static%20Recording%202%28Spectrogram%20Sheet%29.jpg) |
 
-| Percussive Transients & Decay (`G#3` \| `164 BPM` \| `39.08s`) | Broadband Vertical Strikes (`F#0` \| `111 BPM` \| `104.40s`) |
+| Karlheinz Stockhausen - 00'00'' (`G#3` \| `164 BPM` \| `39.08s`) | Mic On Recording (`F#0` \| `111 BPM` \| `104.40s`) |
 | :---: | :---: |
-| ![Spectrogram Sheet - Transients](assets/spectrogram-sheet-transients.jpg) | ![Spectrogram Sheet - Broadband Strikes](assets/spectrogram-sheet-broadband-strikes.jpg) |
+| ![Karlheinz Stockhausen 00'00'' Spectrogram Sheet](assets/Karlheinz%20Stockhausen%20-%2000%2700%27%27%20%28Spectrogram%20Sheet%29.jpg) | ![Mic On Recording Spectrogram Sheet](assets/Mic%20On%20Recording%20%28Spectrogram%20Sheet%29.jpg) |
 
-| Rhythmic Metallic FM & Overtone Bursts (`C#3` \| `165 BPM` \| `78.85s`) |
+| Tool - Fear Inoculum 00:00–01:18 (`C#3` \| `165 BPM` \| `78.85s`) |
 | :---: |
-| ![Spectrogram Sheet - FM Bursts](assets/spectrogram-sheet-fm-bursts.jpg) |
+| ![Tool Fear Inoculum Spectrogram Sheet](assets/Tool%20-%20Fear%20Inoculum%20%2800.00-01.18%29%20%28Spectrogram%20Sheet%29.jpg) |
+
+---
+
+## How Sound Synthesis & Oscillators Work
+
+At its core, **Jarr O)))** generates sound digitally in real time inside the browser using the **Web Audio API**:
+
+1. **Multi-Oscillator Drone Cluster (Raw Sound Generation):**
+   - **Main Voice (`Sawtooth` at $f$):** Rich in even and odd harmonics, producing a bright, buzzing analog timbre.
+   - **Detuned Companion (`Triangle` at $1.0025 \times f$):** Tuned just `0.25%` sharper than the main voice; combining them creates a thick, slowly breathing chorus/beating motion.
+   - **Sub-Octave (`Sine` at $0.5 \times f$):** Adds pure, deep low-end weight one octave below.
+   - **Upper Harmonic (`Sawtooth` at $2.0 \times f$):** Adds upper overtone presence one octave above (plus an optional high-octave **Pinch Squeal**).
+2. **Why Low vs. High Pitch Feels Slower or Faster:**
+   - The sound is a **continuous wave**, not separate triggered beeps. However, below `~40 Hz` (e.g., `20 Hz` = 20 cycles/second), the human ear perceives individual wave crests as **discrete rhythmic pulses** rather than a smooth pitch—moving upward fuses those pulses into a continuous tone.
+   - Because the detune offset scales proportionally with frequency ($\Delta f = 0.0025 \times f$), the natural **beating/tremolo rate speeds up as pitch rises** (~`0.2 Hz` at `82 Hz`, `2.5 Hz` at `1000 Hz`, `10 Hz` at `4000 Hz`) and slows down as pitch drops.
+3. **Sculpting & Feedback:**
+   - The raw cluster passes through the algebraic **Wave-Shaper** $f(x)$ (adding saturation/fuzz), **Pickups Matrix** EQ, **Bass/Treble/Tone** filters, **Convolution Reverb**, and a bounded **Acoustic Feedback Loop**.
 
 ---
 
@@ -277,8 +294,8 @@ flowchart LR
 
 - **Live Tuner & Telemetry:** Real-time `Hz`, note pill, cents needle, `INPUT CLIP` LED, and `BASE+OUT ms` round-trip latency readout.
 - **Hardware Interface & Routing:** `ENGAGE LIVE AMP`, input device selector + `REF` (refresh), channel routing (`CH 1 (L+R)`, `CH 2 (L+R)`, `STEREO (1+2)`).
-- **Noise Gate & Preamp:** `GATE: ON/OFF`, Voicing (`SUNN MODEL T (DOOM)`, `JCM800 (BRIT CRUNCH)`, `TWIN REVERB (CLEAN)`, `5150 (MODERN GAIN)`, `MATH KERNEL f(x)`), `BRIGHT` switch, and knobs (`In Trim`, `Gate Thr`, `Gate Rel`, `Pre-Gain`, `Tube Bias`, `Amp Mast`, `Bass`, `Mid`).
-- **Tone, Cabinet IR & Stereo FX:** `ON-AXIS / OFF-AXIS` mic switch, synthesized physical Cabinet IRs (`4x12 VINTAGE 30`, `2x12 OPEN BACK`, `8x10 SUB MONOLITH`, `1x15 DOOM BASS`, `CAB BYPASS`), knobs (`Treble`, `Presence`, `Pwr Sag`, `Dly ms`, `Dly FB`, `Dly Mix`, `Amp Rev`), and live visualizer switcher (`CHL`, `PRT`, `WTF`, `CRT`).
+- **Noise Gate, Spectral Cut Gate & Preamp:** `GATE: ON/OFF` amplitude gate, interactive **Spectral Cut Gate** box (drag top/bottom white bars to slice out high/low frequencies in both audio and visualizers + `RESET`), 12 Amp Voicings (`SUNN MODEL T (DOOM)`, `MATAMP GT120 (SLUDGE)`, `ORANGE OR120 (FUZZ BRIT)`, `JCM800 (BRIT CRUNCH)`, `1959 PLEXI (CLASSIC LEAD)`, `TWIN REVERB (CLEAN)`, `VOX AC30 (CHIME)`, `DUAL RECTIFIER (WALL)`, `5150 (MODERN GAIN)`, `HM-2 CHAINSAW (SWEDISH)`, `AMPEG SVT (BASS MONOLITH)`, `MATH KERNEL f(x)`), and knobs (`In Trim`, `Gate Thr`, `Gate Rel`, `Pre-Gain`, `Tube Bias`, `Amp Mast`, `Bass`, `Mid`).
+- **Tone, Cabinet IR & Stereo FX:** `ON-AXIS / OFF-AXIS` mic switch, 14 built-in physical Cabinet IRs (`4x12` Vintage 30 / Greenback / Recto / Sunn O))), `2x12` Open Back / Jazz Chorus / Alnico Blue, `1x12` Tweed / Studio, `8x10` Sub Monolith, `1x15` Doom Bass, `2x15` Sunn Bassman, `4x10` Tweed Bassman, `Direct DI Box`) + `LOAD IR` (custom `.wav` Impulse Response loader) + `CAB: BYPASS`, knobs (`Treble`, `Presence`, `Pwr Sag`, `Dly ms`, `Dly FB`, `Dly Mix`, `Amp Rev`), and active-highlighted live visualizer switcher (`CHL`, `PRT`, `WTF`, `CRT`).
 - **Amp Preset Bank:** 20 factory presets + custom naming (`SAVE`, `DEL`, `EXP`, `IMP` `.json`).
 
 ---

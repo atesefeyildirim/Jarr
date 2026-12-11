@@ -1077,7 +1077,8 @@
       color: #fff;
     }
 
-    .scale-lamp-btn.active {
+    .scale-lamp-btn.active,
+    .amp-vis-btn.active {
       background: #d9d9d9;
       border-color: #ffffff;
       color: #000000;
@@ -2066,12 +2067,25 @@
             <div class="preset-select-row" style="margin-bottom:3px;">
               <select id="amp-voicing-select" class="preset-dropdown">
                 <option value="sunn">VOICING: SUNN MODEL T (DOOM)</option>
+                <option value="matamp">VOICING: MATAMP GT120 (SLUDGE)</option>
+                <option value="orange">VOICING: ORANGE OR120 (FUZZ BRIT)</option>
                 <option value="jcm800">VOICING: JCM800 (BRIT CRUNCH)</option>
+                <option value="plexi">VOICING: 1959 PLEXI (CLASSIC LEAD)</option>
                 <option value="twin">VOICING: TWIN REVERB (CLEAN)</option>
+                <option value="ac30">VOICING: VOX AC30 (CHIME)</option>
+                <option value="mesa">VOICING: DUAL RECTIFIER (WALL)</option>
                 <option value="5150">VOICING: 5150 (MODERN GAIN)</option>
+                <option value="hm2">VOICING: HM-2 CHAINSAW (SWEDISH)</option>
+                <option value="svt">VOICING: AMPEG SVT (BASS MONOLITH)</option>
                 <option value="math">VOICING: MATH KERNEL f(x)</option>
               </select>
-              <button id="btn-amp-bright" class="preset-del-btn" type="button" style="width:auto; padding:0 6px; font-size:7px;">BRIGHT</button>
+            </div>
+            <div style="margin-bottom:3px; border:1px solid var(--border-mid); background:#030303; padding:2px 3px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;">
+                <span style="font-size:7px; font-weight:800; color:var(--text-muted); letter-spacing:0.06em;">SPECTRAL CUT GATE (DRAG TOP / BOTTOM BARS)</span>
+                <button id="btn-amp-gate-reset" class="player-mini-btn" type="button" style="width:auto; height:14px; padding:0 5px; font-size:6.5px;">RESET</button>
+              </div>
+              <canvas id="amp-freq-gate-canvas" width="340" height="68" style="width:100%; height:68px; display:block; background:#020202; border:1px solid var(--border-dark); touch-action:none; cursor:ns-resize;"></canvas>
             </div>
             <div class="knobs-grid-4x2">
               <div class="knob-cell">
@@ -2141,11 +2155,24 @@
             <div class="preset-select-row" style="margin-bottom:3px;">
               <select id="amp-cab-select" class="preset-dropdown">
                 <option value="4x12">CAB: 4x12 VINTAGE 30</option>
+                <option value="4x12_green">CAB: 4x12 GREENBACK (70s)</option>
+                <option value="4x12_recto">CAB: 4x12 RECTO OVERSIZED</option>
+                <option value="4x12_sunn">CAB: 4x12 SUNN O))) DOOM</option>
                 <option value="2x12">CAB: 2x12 OPEN BACK</option>
+                <option value="2x12_jc">CAB: 2x12 JAZZ CHORUS</option>
+                <option value="2x12_vox">CAB: 2x12 ALNICO BLUE</option>
+                <option value="1x12_tweed">CAB: 1x12 TWEED DELUXE</option>
+                <option value="1x12_studio">CAB: 1x12 STUDIO MONITOR</option>
                 <option value="8x10">CAB: 8x10 SUB MONOLITH</option>
                 <option value="1x15">CAB: 1x15 DOOM BASS</option>
+                <option value="2x15_sunn">CAB: 2x15 SUNN BASSMAN</option>
+                <option value="4x10_bassman">CAB: 4x10 TWEED BASSMAN</option>
+                <option value="di_box">CAB: DIRECT DI BOX</option>
+                <option value="custom_ir" id="opt-amp-custom-ir" disabled>IR: (NO .WAV LOADED)</option>
                 <option value="bypass">CAB: BYPASS</option>
               </select>
+              <button id="btn-amp-load-ir" class="preset-del-btn" type="button" style="width:auto; padding:0 6px; font-size:7px;" title="Load Custom .WAV Impulse Response">LOAD IR</button>
+              <input type="file" id="amp-ir-input" accept=".wav,audio/wav,audio/*" style="display:none;">
             </div>
             <div class="knobs-grid-4x2">
               <div class="knob-cell">
@@ -7137,6 +7164,10 @@
           updatePitchUI(currentFreq);
           updateToneUI(Math.round(toneVal));
           if (hudSub) hudSub.textContent = tabName === 'amp' ? 'AMP STANDBY (CLICK ENGAGE LIVE AMP)' : 'Y-Glide: 20 Hz — 20,000 Hz';
+          if (tabName === 'amp') {
+            document.querySelectorAll('.amp-vis-btn').forEach(x => x.classList.toggle('active', x.dataset.mode === currentMode));
+            if (typeof renderAmpFreqGateCanvas === 'function') renderAmpFreqGateCanvas();
+          }
         }
 
         showOnboarding(tabName, false);
@@ -7164,9 +7195,13 @@
       let ampGateEnv = 0;
       let ampGateGainVal = 1;
       let ampClipHoldUntil = 0;
+      let ampGateLowHz = 20;
+      let ampGateHighHz = 20000;
+      let ampCustomIrBuffer = null;
+      let ampCustomIrName = '';
 
       let ampTrimNode, ampSplitter, ampMerger, ampInputAnalyser;
-      let ampGateProcessor, ampGateGainNode;
+      let ampGateProcessor, ampGateGainNode, ampGateHpf1, ampGateHpf2, ampGateLpf1, ampGateLpf2;
       let ampPreGainNode, ampShaperNode, ampBrightFilter;
       let ampBassFilter, ampMidFilter, ampTrebleFilter, ampPresenceFilter;
       let ampSagComp, ampCabConvolver, ampCabDry, ampCabWet, ampMicFilter, ampMasterGain;
@@ -7239,13 +7274,28 @@
           let y = x;
           if (voicing === 'sunn') {
             y = Math.tanh(xb * 4.2) - Math.tanh(bias * 4.2) * 0.6;
+          } else if (voicing === 'matamp') {
+            y = Math.tanh(xb * 5.1) * 0.92 + 0.16 * Math.sin(xb * 2.4);
+          } else if (voicing === 'orange') {
+            y = Math.tanh(xb * 3.8) + 0.12 * Math.tanh(xb * 7.2);
           } else if (voicing === 'jcm800') {
             y = Math.tanh(xb * 3.1) + 0.14 * Math.sin(xb * Math.PI);
+          } else if (voicing === 'plexi') {
+            y = Math.tanh(xb * 2.35) + 0.08 * xb;
           } else if (voicing === 'twin') {
             y = Math.tanh(xb * 1.45);
+          } else if (voicing === 'ac30') {
+            y = Math.tanh(xb * 2.15) + 0.10 * (xb * xb * Math.sign(xb));
+          } else if (voicing === 'mesa') {
+            const k = 7.4;
+            y = Math.tanh((xb * k) / (1 + 0.45 * Math.abs(xb * k))) * 1.05;
           } else if (voicing === '5150') {
             const k = 6.5;
             y = Math.max(-1, Math.min(1, (xb * k) / (1 + Math.abs(xb * k))));
+          } else if (voicing === 'hm2') {
+            y = Math.max(-0.88, Math.min(0.88, xb * 11.0));
+          } else if (voicing === 'svt') {
+            y = Math.tanh(xb * 2.8) + 0.18 * Math.sin(xb * 1.9);
           }
           curve[i] = Math.max(-1.2, Math.min(1.2, y));
         }
@@ -7257,10 +7307,20 @@
         const len = Math.floor(sampleRate * 0.085); // 85ms physical cabinet IR
         const buf = audioCtx.createBuffer(2, len, sampleRate);
         const specs = {
-          '4x12': { f1: 115, q1: 3.2, f2: 2450, q2: 2.8, f3: 4800, decay: 68 },
-          '2x12': { f1: 145, q1: 2.2, f2: 1950, q2: 2.0, f3: 5600, decay: 58 },
-          '8x10': { f1: 72,  q1: 3.6, f2: 1150, q2: 2.4, f3: 3200, decay: 50 },
-          '1x15': { f1: 58,  q1: 3.8, f2: 920,  q2: 2.2, f3: 2600, decay: 46 }
+          '4x12':         { f1: 115, q1: 3.2, f2: 2450, q2: 2.8, f3: 4800, decay: 68 },
+          '4x12_green':   { f1: 122, q1: 2.8, f2: 1950, q2: 2.5, f3: 4200, decay: 64 },
+          '4x12_recto':   { f1: 92,  q1: 3.6, f2: 2750, q2: 3.1, f3: 5400, decay: 62 },
+          '4x12_sunn':    { f1: 78,  q1: 3.8, f2: 1550, q2: 2.6, f3: 3600, decay: 52 },
+          '2x12':         { f1: 145, q1: 2.2, f2: 1950, q2: 2.0, f3: 5600, decay: 58 },
+          '2x12_jc':      { f1: 155, q1: 1.6, f2: 3200, q2: 1.5, f3: 7200, decay: 72 },
+          '2x12_vox':     { f1: 138, q1: 2.4, f2: 2850, q2: 2.7, f3: 6400, decay: 60 },
+          '1x12_tweed':   { f1: 165, q1: 2.5, f2: 2150, q2: 2.3, f3: 4900, decay: 66 },
+          '1x12_studio':  { f1: 110, q1: 1.4, f2: 2600, q2: 1.2, f3: 8500, decay: 80 },
+          '8x10':         { f1: 72,  q1: 3.6, f2: 1150, q2: 2.4, f3: 3200, decay: 50 },
+          '1x15':         { f1: 58,  q1: 3.8, f2: 920,  q2: 2.2, f3: 2600, decay: 46 },
+          '2x15_sunn':    { f1: 54,  q1: 4.0, f2: 860,  q2: 2.4, f3: 2400, decay: 44 },
+          '4x10_bassman': { f1: 96,  q1: 2.8, f2: 1750, q2: 2.1, f3: 4400, decay: 56 },
+          'di_box':       { f1: 180, q1: 0.9, f2: 3800, q2: 0.8, f3: 9800, decay: 95 }
         };
         const sp = specs[cabType] || specs['4x12'];
         for (let c = 0; c < 2; c++) {
@@ -7334,6 +7394,21 @@
           ampGateGainNode.gain.setTargetAtTime(target, audioCtx.currentTime, tc);
         };
 
+        ampGateHpf1 = audioCtx.createBiquadFilter();
+        ampGateHpf1.type = 'highpass';
+        ampGateHpf1.Q.setValueAtTime(0.707, now);
+        ampGateHpf2 = audioCtx.createBiquadFilter();
+        ampGateHpf2.type = 'highpass';
+        ampGateHpf2.Q.setValueAtTime(0.707, now);
+
+        ampGateLpf1 = audioCtx.createBiquadFilter();
+        ampGateLpf1.type = 'lowpass';
+        ampGateLpf1.Q.setValueAtTime(0.707, now);
+        ampGateLpf2 = audioCtx.createBiquadFilter();
+        ampGateLpf2.type = 'lowpass';
+        ampGateLpf2.Q.setValueAtTime(0.707, now);
+        applyAmpSpectralGateFilters();
+
         ampPreGainNode = audioCtx.createGain();
         ampPreGainNode.gain.setValueAtTime(1 + (ampPreGainVal / 100) * 10, now);
 
@@ -7376,7 +7451,11 @@
         ampSagComp.release.setValueAtTime(0.18, now);
 
         ampCabConvolver = audioCtx.createConvolver();
-        ampCabConvolver.buffer = synthesizeCabinetIR(ampCabType === 'bypass' ? '4x12' : ampCabType, audioCtx.sampleRate);
+        if (ampCabType === 'custom_ir' && ampCustomIrBuffer) {
+          ampCabConvolver.buffer = ampCustomIrBuffer;
+        } else {
+          ampCabConvolver.buffer = synthesizeCabinetIR(ampCabType === 'bypass' || ampCabType === 'custom_ir' ? '4x12' : ampCabType, audioCtx.sampleRate);
+        }
 
         ampCabDry = audioCtx.createGain();
         ampCabWet = audioCtx.createGain();
@@ -7412,7 +7491,11 @@
 
         ampMerger.connect(ampGateProcessor);
         ampGateProcessor.connect(ampGateGainNode);
-        ampGateGainNode.connect(ampPreGainNode);
+        ampGateGainNode.connect(ampGateHpf1);
+        ampGateHpf1.connect(ampGateHpf2);
+        ampGateHpf2.connect(ampGateLpf1);
+        ampGateLpf1.connect(ampGateLpf2);
+        ampGateLpf2.connect(ampPreGainNode);
         ampPreGainNode.connect(ampShaperNode);
         ampShaperNode.connect(ampBrightFilter);
         ampBrightFilter.connect(ampBassFilter);
@@ -7538,13 +7621,144 @@
         }
       }
 
+      function applyAmpSpectralGateFilters() {
+        if (!audioCtx || !ampGateHpf1 || !ampGateLpf1) return;
+        const now = audioCtx.currentTime;
+        const hpfHz = ampGateLowHz <= 22 ? 10 : ampGateLowHz;
+        const lpfHz = ampGateHighHz >= 19500 ? 21500 : ampGateHighHz;
+        ampGateHpf1.frequency.setTargetAtTime(hpfHz, now, 0.012);
+        ampGateHpf2.frequency.setTargetAtTime(hpfHz, now, 0.012);
+        ampGateLpf1.frequency.setTargetAtTime(lpfHz, now, 0.012);
+        ampGateLpf2.frequency.setTargetAtTime(lpfHz, now, 0.012);
+      }
+
+      function applyAmpCabSelection() {
+        if (!ampCabConvolver || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        if (ampCabType === 'bypass') {
+          ampCabDry.gain.setTargetAtTime(1, now, 0.02);
+          ampCabWet.gain.setTargetAtTime(0, now, 0.02);
+        } else if (ampCabType === 'custom_ir' && ampCustomIrBuffer) {
+          ampCabConvolver.buffer = ampCustomIrBuffer;
+          ampCabDry.gain.setTargetAtTime(0, now, 0.02);
+          ampCabWet.gain.setTargetAtTime(1, now, 0.02);
+        } else {
+          const safeCab = ampCabType === 'custom_ir' ? '4x12' : ampCabType;
+          ampCabConvolver.buffer = synthesizeCabinetIR(safeCab, audioCtx.sampleRate);
+          ampCabDry.gain.setTargetAtTime(0, now, 0.02);
+          ampCabWet.gain.setTargetAtTime(1, now, 0.02);
+        }
+      }
+
+      function formatGateHz(hz) {
+        return hz >= 1000 ? `${(hz / 1000).toFixed(1)} kHz` : `${Math.round(hz)} Hz`;
+      }
+
+      function gateHzToY(hz, h) {
+        const norm = Math.log(Math.max(20, Math.min(20000, hz)) / 20) / Math.log(1000);
+        return (1 - norm) * h;
+      }
+
+      function gateYToHz(y, h) {
+        const norm = Math.max(0, Math.min(1, 1 - y / Math.max(1, h)));
+        return 20 * Math.pow(1000, norm);
+      }
+
+      function renderAmpFreqGateCanvas(liveBins = null) {
+        const c = document.getElementById('amp-freq-gate-canvas');
+        if (!c) return;
+        const gctx = c.getContext('2d');
+        const w = c.width, h = c.height;
+        gctx.fillStyle = '#030303';
+        gctx.fillRect(0, 0, w, h);
+
+        // Live subtle spectrum in unmasked region
+        if (liveBins && audioCtx) {
+          const nyq = audioCtx.sampleRate * 0.5;
+          gctx.fillStyle = 'rgba(217, 217, 217, 0.25)';
+          const bars = 48;
+          const bw = w / bars;
+          for (let i = 0; i < bars; i++) {
+            const f = 20 * Math.pow(1000, (i + 0.5) / bars);
+            if (f < ampGateLowHz || f > ampGateHighHz) continue;
+            const bin = Math.min(liveBins.length - 1, Math.max(0, Math.round((f / nyq) * (liveBins.length - 1))));
+            const mag = liveBins[bin] / 255;
+            const barH = mag * h * 0.72;
+            gctx.fillRect(i * bw, h - barH, Math.max(1, bw - 1), barH);
+          }
+        }
+
+        // Grid lines
+        gctx.strokeStyle = 'rgba(255,255,255,0.08)';
+        gctx.lineWidth = 1;
+        [100, 1000, 5000].forEach(gf => {
+          const gy = gateHzToY(gf, h);
+          gctx.beginPath(); gctx.moveTo(0, gy); gctx.lineTo(w, gy); gctx.stroke();
+        });
+
+        const topY = Math.max(0, Math.min(h - 10, gateHzToY(ampGateHighHz, h)));
+        const botY = Math.min(h, Math.max(topY + 10, gateHzToY(ampGateLowHz, h)));
+
+        // Top white cut region (topY down from 0)
+        if (topY > 1) {
+          gctx.fillStyle = '#f2f2f2';
+          gctx.fillRect(0, 0, w, topY);
+        }
+        // Bottom white cut region (botY down to h)
+        if (h - botY > 1) {
+          gctx.fillStyle = '#f2f2f2';
+          gctx.fillRect(0, botY, w, h - botY);
+        }
+
+        // Top draggable bar line
+        gctx.fillStyle = topY > 12 ? '#000000' : '#ffffff';
+        gctx.fillRect(0, Math.max(0, topY - 1.5), w, 3);
+        gctx.fillStyle = topY > 12 ? '#000000' : '#d9d9d9';
+        gctx.fillRect(w * 0.5 - 16, Math.max(0, topY - 2), 32, 4);
+
+        // Bottom draggable bar line
+        gctx.fillStyle = (h - botY) > 12 ? '#000000' : '#ffffff';
+        gctx.fillRect(0, Math.min(h - 3, botY - 1.5), w, 3);
+        gctx.fillStyle = (h - botY) > 12 ? '#000000' : '#d9d9d9';
+        gctx.fillRect(w * 0.5 - 16, Math.min(h - 4, botY - 2), 32, 4);
+
+        gctx.font = '800 8px "JetBrains Mono", monospace';
+        // Max freq label next to top edge
+        gctx.textAlign = 'right';
+        gctx.textBaseline = 'top';
+        gctx.fillStyle = topY > 12 ? '#111111' : '#888888';
+        gctx.fillText('MAX: 20.0 kHz', w - 5, 2);
+
+        // Top bar active frequency readout inside/at lowered bar
+        gctx.textAlign = 'left';
+        gctx.textBaseline = topY > 13 ? 'bottom' : 'top';
+        gctx.fillStyle = topY > 13 ? '#000000' : '#ffffff';
+        gctx.fillText(`LPF CUT: ${formatGateHz(ampGateHighHz)}`, 5, topY > 13 ? topY - 3 : topY + 4);
+
+        // Min freq label next to bottom edge
+        gctx.textAlign = 'right';
+        gctx.textBaseline = 'bottom';
+        gctx.fillStyle = (h - botY) > 12 ? '#111111' : '#888888';
+        gctx.fillText('MIN: 20 Hz', w - 5, h - 2);
+
+        // Bottom bar active frequency readout inside/at raised bar
+        gctx.textAlign = 'left';
+        gctx.textBaseline = (h - botY) > 13 ? 'top' : 'bottom';
+        gctx.fillStyle = (h - botY) > 13 ? '#000000' : '#ffffff';
+        gctx.fillText(`HPF CUT: ${formatGateHz(ampGateLowHz)}`, 5, (h - botY) > 13 ? botY + 3 : botY - 4);
+      }
+
       function updateAmpTelemetry() {
         const led = document.getElementById('amp-clip-led');
         if (led) led.classList.toggle('clip', performance.now() < ampClipHoldUntil);
-        if (!ampEngaged || !ampInputAnalyser || !audioCtx) return;
+        if (!ampEngaged || !ampInputAnalyser || !audioCtx) {
+          renderAmpFreqGateCanvas(null);
+          return;
+        }
 
         const bins = new Uint8Array(ampInputAnalyser.frequencyBinCount);
         ampInputAnalyser.getByteFrequencyData(bins);
+        renderAmpFreqGateCanvas(bins);
         const binHz = audioCtx.sampleRate / ampInputAnalyser.fftSize;
         const minB = Math.max(2, Math.floor(40 / binHz));
         const maxB = Math.min(bins.length - 2, Math.floor(1400 / binHz));
@@ -7580,7 +7794,8 @@
         ampMicOnAxis = !!p.axis;
         document.getElementById('amp-voicing-select').value = ampVoicing;
         document.getElementById('amp-cab-select').value = ampCabType;
-        document.getElementById('btn-amp-bright').classList.toggle('active', ampBrightOn);
+        if (ampShaperNode) ampShaperNode.curve = buildAmpShaperCurve(ampVoicing, ampBiasVal);
+        applyAmpCabSelection();
         const gb = document.getElementById('btn-amp-gate-bypass');
         if (gb) { gb.classList.toggle('active', ampGateEnabled); gb.textContent = ampGateEnabled ? 'GATE: ON' : 'GATE: BYPASS'; }
         const ma = document.getElementById('btn-amp-mic-axis');
@@ -10113,11 +10328,6 @@
           ampVoicing = e.target.value;
           if (ampShaperNode) ampShaperNode.curve = buildAmpShaperCurve(ampVoicing, ampBiasVal);
         });
-        document.getElementById('btn-amp-bright')?.addEventListener('click', (e) => {
-          ampBrightOn = !ampBrightOn;
-          e.currentTarget.classList.toggle('active', ampBrightOn);
-          if (ampBrightFilter && audioCtx) ampBrightFilter.gain.setTargetAtTime(ampBrightOn ? 6 : 0, audioCtx.currentTime, 0.02);
-        });
         document.getElementById('btn-amp-gate-bypass')?.addEventListener('click', (e) => {
           ampGateEnabled = !ampGateEnabled;
           e.currentTarget.classList.toggle('active', ampGateEnabled);
@@ -10125,15 +10335,41 @@
         });
         document.getElementById('amp-cab-select')?.addEventListener('change', (e) => {
           ampCabType = e.target.value;
-          if (!ampCabConvolver || !audioCtx) return;
-          const now = audioCtx.currentTime;
-          if (ampCabType === 'bypass') {
-            ampCabDry.gain.setTargetAtTime(1, now, 0.02);
-            ampCabWet.gain.setTargetAtTime(0, now, 0.02);
-          } else {
-            ampCabConvolver.buffer = synthesizeCabinetIR(ampCabType, audioCtx.sampleRate);
-            ampCabDry.gain.setTargetAtTime(0, now, 0.02);
-            ampCabWet.gain.setTargetAtTime(1, now, 0.02);
+          applyAmpCabSelection();
+        });
+        const ampIrInput = document.getElementById('amp-ir-input');
+        document.getElementById('btn-amp-load-ir')?.addEventListener('click', () => {
+          if (ampIrInput) { ampIrInput.value = ''; ampIrInput.click(); }
+        });
+        ampIrInput?.addEventListener('change', async (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          if (!audioCtx) initWebAudio();
+          if (audioCtx.state === 'suspended') await audioCtx.resume();
+          try {
+            const decoded = await audioCtx.decodeAudioData(await file.arrayBuffer());
+            let pk = 0;
+            for (let c = 0; c < decoded.numberOfChannels; c++) {
+              const d = decoded.getChannelData(c);
+              for (let i = 0; i < d.length; i++) pk = Math.max(pk, Math.abs(d[i]));
+            }
+            if (pk > 0) {
+              const sc = 0.85 / pk;
+              for (let c = 0; c < decoded.numberOfChannels; c++) {
+                const d = decoded.getChannelData(c);
+                for (let i = 0; i < d.length; i++) d[i] *= sc;
+              }
+            }
+            ampCustomIrBuffer = decoded;
+            ampCustomIrName = file.name.toUpperCase();
+            ampCabType = 'custom_ir';
+            const opt = document.getElementById('opt-amp-custom-ir');
+            if (opt) { opt.disabled = false; opt.textContent = `IR: ${ampCustomIrName}`; }
+            const cabSel = document.getElementById('amp-cab-select');
+            if (cabSel) cabSel.value = 'custom_ir';
+            applyAmpCabSelection();
+          } catch (_) {
+            alert('Could not decode .WAV Impulse Response file.');
           }
         });
         document.getElementById('btn-amp-mic-axis')?.addEventListener('click', (e) => {
@@ -10142,6 +10378,47 @@
           e.currentTarget.textContent = ampMicOnAxis ? 'ON-AXIS' : 'OFF-AXIS';
           if (ampMicFilter && audioCtx) ampMicFilter.frequency.setTargetAtTime(ampMicOnAxis ? 12000 : 4200, audioCtx.currentTime, 0.02);
         });
+
+        // Interactive Spectral Cut Gate Box (Top/Bottom Draggable Cut Bars)
+        const gateCanvas = document.getElementById('amp-freq-gate-canvas');
+        if (gateCanvas) {
+          let dragWhichGate = null;
+          const updateGateDrag = (clientY) => {
+            const rect = gateCanvas.getBoundingClientRect();
+            const y = Math.max(0, Math.min(rect.height, clientY - rect.top));
+            const hz = gateYToHz(y, rect.height);
+            if (dragWhichGate === 'top') {
+              ampGateHighHz = Math.max(ampGateLowHz * 1.15, Math.min(20000, hz));
+            } else if (dragWhichGate === 'bot') {
+              ampGateLowHz = Math.max(20, Math.min(ampGateHighHz * 0.85, hz));
+            }
+            applyAmpSpectralGateFilters();
+            renderAmpFreqGateCanvas();
+          };
+          gateCanvas.addEventListener('pointerdown', (e) => {
+            const rect = gateCanvas.getBoundingClientRect();
+            const y = e.clientY - rect.top;
+            const topY = gateHzToY(ampGateHighHz, rect.height);
+            const botY = gateHzToY(ampGateLowHz, rect.height);
+            dragWhichGate = Math.abs(y - topY) <= Math.abs(y - botY) ? 'top' : 'bot';
+            try { gateCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+            updateGateDrag(e.clientY);
+          });
+          gateCanvas.addEventListener('pointermove', (e) => {
+            if (!dragWhichGate) return;
+            updateGateDrag(e.clientY);
+          });
+          const endGateDrag = () => { dragWhichGate = null; };
+          gateCanvas.addEventListener('pointerup', endGateDrag);
+          gateCanvas.addEventListener('pointercancel', endGateDrag);
+        }
+        document.getElementById('btn-amp-gate-reset')?.addEventListener('click', () => {
+          ampGateLowHz = 20;
+          ampGateHighHz = 20000;
+          applyAmpSpectralGateFilters();
+          renderAmpFreqGateCanvas();
+        });
+        renderAmpFreqGateCanvas();
         document.getElementById('amp-preset-select')?.addEventListener('change', (e) => applyAmpPreset(e.target.value));
         document.getElementById('btn-amp-save-preset')?.addEventListener('click', () => {
           const nameIn = document.getElementById('amp-preset-name-input');
