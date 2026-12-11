@@ -134,7 +134,8 @@
       justify-content: flex-start;
       padding: 3px 4px;
       gap: 2.5px;
-      overflow: hidden;
+      overflow-y: auto;
+      overflow-x: hidden;
     }
 
     /* Module Box */
@@ -185,7 +186,7 @@
       border: 1px solid var(--border-mid);
       color: var(--text-muted);
       font-family: var(--font-mono);
-      font-size: 7.5px;
+      font-size: 6.8px;
       font-weight: 800;
       text-align: center;
       cursor: pointer;
@@ -203,13 +204,13 @@
     }
 
     .chromatic-grid {
-      display: grid;
-      grid-template-columns: repeat(12, 1fr);
+      display: flex;
       gap: 1.5px;
       margin-bottom: 2px;
     }
 
     .chroma-btn {
+      flex: 1;
       height: 22px;
       background: #080808;
       border: 1px solid var(--border-mid);
@@ -633,6 +634,23 @@
       border-left: 2px solid #ffffff;
     }
 
+    .crt-goni-chip {
+      padding: 1px 4px;
+      font-size: 6.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      background: #0d0d0d;
+      border: 1px solid #333;
+      color: #777;
+      flex-shrink: 0;
+    }
+
+    .crt-goni-chip.active {
+      background: #d9d9d9;
+      border-color: #ffffff;
+      color: #000000;
+    }
+
     /* Analog VU Peak Level Meter */
     .vu-meter-box {
       border-top: 1px solid var(--border-mid);
@@ -790,7 +808,8 @@
     }
 
     .capture-controls-bar {
-      display: flex;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
       gap: 3px;
       padding: 3px 5px 4px;
       background: #030303;
@@ -799,9 +818,9 @@
     }
 
     .capture-btn {
-      flex: 1 1 auto;
+      width: 100%;
       height: 22px;
-      padding: 0 5px;
+      padding: 0 2px;
       background: #0d0d0d;
       border: 1px solid var(--border-mid);
       color: var(--text-silver);
@@ -1115,13 +1134,19 @@
               <span class="module-val-badge" id="val-octave">OCTAVE 2</span>
             </div>
 
-            <!-- Octave Switcher (O1 - O5) -->
+            <!-- Octave Switcher (O0 - O10) -->
             <div class="octave-selector-bar">
-              <button class="oct-btn" data-oct="1">[1] O1</button>
-              <button class="oct-btn active" data-oct="2">[2] O2</button>
-              <button class="oct-btn" data-oct="3">[3] O3</button>
-              <button class="oct-btn" data-oct="4">[4] O4</button>
-              <button class="oct-btn" data-oct="5">[5] O5</button>
+              <button class="oct-btn" data-oct="0">O0</button>
+              <button class="oct-btn" data-oct="1">O1</button>
+              <button class="oct-btn active" data-oct="2">O2</button>
+              <button class="oct-btn" data-oct="3">O3</button>
+              <button class="oct-btn" data-oct="4">O4</button>
+              <button class="oct-btn" data-oct="5">O5</button>
+              <button class="oct-btn" data-oct="6">O6</button>
+              <button class="oct-btn" data-oct="7">O7</button>
+              <button class="oct-btn" data-oct="8">O8</button>
+              <button class="oct-btn" data-oct="9">O9</button>
+              <button class="oct-btn" data-oct="10">10</button>
             </div>
 
             <!-- 12 Chromatic Notes with Piano Key Hints -->
@@ -1194,7 +1219,10 @@
           <div class="module-card">
             <div class="module-head">
               <span class="module-title-text">Analog Matrix</span>
-              <span class="module-val-badge">8 KERNELS</span>
+              <div style="display:flex; align-items:center; gap:5px;">
+                <span class="module-val-badge">8 KERNELS</span>
+                <button id="btn-open-fx-box" class="player-mini-btn" type="button" style="min-width:58px; width:auto; padding:0 12px; height:14px; font-size:6.5px;" title="Add Extra Effect Code Block">+ FX</button>
+              </div>
             </div>
 
             <!-- 4x2 Grid (4 on top, 4 below) -->
@@ -1278,6 +1306,10 @@
                 <span>FEEDBACK: ON</span>
               </button>
             </div>
+
+            <!-- Pluggable Extra Effect Knobs & Switches (rendered on demand via JarrEffects.register) -->
+            <div class="knobs-grid-4x2" id="extra-effects-knobs" style="display: none; margin-top: 4px;"></div>
+            <div class="btn-row" id="extra-effects-switches" style="display: none; margin-top: 3px;"></div>
           </div>
 
           <!-- 4. LOCAL PRESETS (USER CAN NAME & SAVE TO LOCALSTORAGE) -->
@@ -1343,18 +1375,10 @@
               <button class="mode-toggle-btn" data-mode="waterfall">
                 <span>[3] Waterfall</span>
               </button>
-              <button class="mode-toggle-btn" data-mode="crt">
+              <button class="mode-toggle-btn" data-mode="crt" style="display:flex; align-items:center; justify-content:space-between; gap:4px;">
                 <span>[4] CRT Lissajous</span>
+                <span id="btn-crt-goni" class="crt-goni-chip" role="button" tabindex="0" title="Toggle Stereo Goniometer">GONI: OFF</span>
               </button>
-            </div>
-
-            <div class="player-row" style="margin-top: 3px; gap: 5px;">
-              <span class="module-title-text" style="font-size: 7px;">PERSIST</span>
-              <input type="range" id="visual-persist-slider" min="0" max="95" value="72" style="flex:1; min-width:0; height:4px; accent-color:#d9d9d9; cursor:pointer;" title="Visual Trail Persistence">
-              <span class="module-val-badge" id="val-persist" style="min-width: 26px; text-align:right;">72%</span>
-              <button id="btn-scale-lin" class="player-mini-btn scale-lamp-btn active" type="button" style="width: 26px;" title="Linear Frequency Scale (0-20 kHz)">LIN</button>
-              <button id="btn-scale-log" class="player-mini-btn scale-lamp-btn" type="button" style="width: 26px;" title="Logarithmic Frequency Scale (20 Hz-20 kHz)">LOG</button>
-              <button id="btn-crt-goni" class="player-mini-btn scale-lamp-btn" type="button" style="width: 32px;" title="Toggle CRT Stereo Goniometer (L/R)">GONI</button>
             </div>
           </div>
 
@@ -1407,11 +1431,12 @@
           </div>
         </div>
 
-        <!-- Bottom Record Surface, Record Spec, Record Video, Upload & Mic Controls -->
+        <!-- Bottom Record Surface, Record Spec, Record Video, Record Audio, Upload & Mic Controls -->
         <div class="capture-controls-bar">
           <button id="btn-record-surface" class="capture-btn capture-btn-record" type="button">REC SURFACE</button>
           <button id="btn-record-sheet" class="capture-btn capture-btn-record" type="button">REC SPEC</button>
           <button id="btn-record-toggle" class="capture-btn capture-btn-record" type="button">REC VID</button>
+          <button id="btn-record-audio" class="capture-btn capture-btn-record" type="button">REC AUD</button>
           <button id="btn-upload-audio" class="capture-btn capture-btn-upload" type="button">UPLOAD</button>
           <button id="btn-mic-toggle" class="capture-btn capture-btn-mic" type="button">MIC</button>
           <input type="file" id="audio-upload-input" accept="audio/*" style="display: none;">
@@ -1445,6 +1470,22 @@
     </div>
 
   </div>
+
+    <!-- Compact Modal for Pasting Extra Effect Code Blocks -->
+    <div id="fx-code-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:950; align-items:center; justify-content:center;">
+      <div style="width:340px; max-width:92vw; background:#050505; border:1px solid var(--border-silver); padding:8px; display:flex; flex-direction:column; gap:6px;">
+        <div class="module-head" style="margin-bottom:0;">
+          <span class="module-title-text">EXTRA EFFECT CODE (+ FX)</span>
+          <button id="btn-close-fx-box" class="player-mini-btn" type="button" style="width:20px;">&times;</button>
+        </div>
+        <textarea id="fx-code-input" spellcheck="false" placeholder="JarrEffects.register({ ... });" style="width:100%; height:140px; background:#000; color:#d9d9d9; border:1px solid var(--border-mid); font-family:var(--font-mono); font-size:9px; padding:6px; resize:vertical; outline:none;"></textarea>
+        <div id="fx-code-status" style="font-family:var(--font-mono); font-size:7.5px; color:#888; min-height:10px;"></div>
+        <div class="btn-row" style="margin-top:0;">
+          <button id="btn-apply-fx-code" class="action-btn active" type="button">APPLY</button>
+          <button id="btn-clear-fx-code" class="action-btn" type="button">CLEAR ALL</button>
+        </div>
+      </div>
+    </div>
 
   <!-- ==========================================================================
        DSP ENGINE, WEBAUDIO ARCHITECTURE & VISUALIZERS
@@ -1509,8 +1550,9 @@
       let outputVolumeNode, masterGainNode, compressorLimiter, analyserNode;
       let channelSplitter, analyserL, analyserR;
       let isGoniometerMode = false;
+      let isFxModalOpen = false;
       let smoothLufsDb = -60;
-      let recordDestNode, uploadedAudioGainNode;
+      let recordDestNode, uploadedAudioGainNode, wavTapGain, wavProcessor, wavSilentSink;
       let activeUploadedSource = null;
       let uploadGeneration = 0;
       let inputSourceMode = 'synth'; // 'synth' | 'upload' | 'mic'
@@ -1652,6 +1694,25 @@
 
         recordDestNode = audioCtx.createMediaStreamDestination();
         outputVolumeNode.connect(recordDestNode);
+
+        wavTapGain = audioCtx.createGain();
+        wavTapGain.gain.setValueAtTime(1.0, audioCtx.currentTime);
+        outputVolumeNode.connect(wavTapGain);
+
+        wavProcessor = audioCtx.createScriptProcessor(4096, 2, 2);
+        wavSilentSink = audioCtx.createGain();
+        wavSilentSink.gain.setValueAtTime(0.0, audioCtx.currentTime);
+        wavTapGain.connect(wavProcessor);
+        wavProcessor.connect(wavSilentSink);
+        wavSilentSink.connect(audioCtx.destination);
+        wavProcessor.onaudioprocess = (ev) => {
+          if (!audRecording) return;
+          const inBuf = ev.inputBuffer;
+          const ch0 = inBuf.getChannelData(0);
+          const ch1 = inBuf.numberOfChannels > 1 ? inBuf.getChannelData(1) : ch0;
+          audChunksL.push(new Float32Array(ch0));
+          audChunksR.push(new Float32Array(ch1));
+        };
 
         uploadedAudioGainNode = audioCtx.createGain();
         uploadedAudioGainNode.gain.setValueAtTime(1.0, audioCtx.currentTime);
@@ -2406,12 +2467,8 @@
         oscCtx.stroke();
       }
 
-      function getTrailFadeAlpha() {
-        return Math.max(0.05, Math.min(0.92, 1.0 - visualPersistence));
-      }
-
       function renderChladniPlate(rms) {
-        ctx.fillStyle = `rgba(0, 0, 0, ${getTrailFadeAlpha().toFixed(2)})`;
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
         ctx.fillRect(0, 0, width, height);
 
         const pitch = midiToPitch(freqToMidi(currentFreq));
@@ -2495,7 +2552,7 @@
       };
 
       function renderSandPortalTunnel(freqArray, rms) {
-        ctx.fillStyle = `rgba(0, 0, 0, ${getTrailFadeAlpha().toFixed(2)})`;
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
         ctx.fillRect(0, 0, width, height);
 
         const len = freqArray ? freqArray.length : 0;
@@ -2673,7 +2730,7 @@
       }
 
       function renderCrtPoints(timeArray, freqArray, rms = 0, timeL = null, timeR = null) {
-        ctx.fillStyle = `rgba(0, 0, 0, ${Math.min(0.92, getTrailFadeAlpha() + 0.12).toFixed(2)})`;
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
         ctx.fillRect(0, 0, width, height);
 
         const cx = width / 2;
@@ -2862,10 +2919,10 @@
 
       window.addEventListener('keydown', function(e) {
         if (e.repeat) return;
-        if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
-        if (inputSourceMode !== 'synth') return;
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
+        if (inputSourceMode !== 'synth' || isFxModalOpen) return;
 
-        if (['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5'].includes(e.code)) {
+        if (['Digit0', 'Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9'].includes(e.code)) {
           const oct = parseInt(e.code.replace('Digit', ''), 10);
           selectedOctave = oct;
           document.querySelectorAll('.oct-btn').forEach(b => {
@@ -2873,15 +2930,18 @@
             else b.classList.remove('active');
           });
           document.getElementById('val-octave').textContent = `OCTAVE ${selectedOctave}`;
+          document.querySelectorAll('.chroma-btn').forEach(cb => cb.classList.remove('active'));
+          updateChromaticReachability(selectedOctave);
           return;
         }
 
         if (KEY_TO_NOTE[e.code] !== undefined) {
           const noteIdx = KEY_TO_NOTE[e.code];
-          activeKeyboardNote = noteIdx;
-
           const targetMidi = 12 * (selectedOctave + 1) + noteIdx;
           const f = 440 * Math.pow(2, (targetMidi - 69) / 12);
+          if (f < 20 || f > 20000) return;
+          activeKeyboardNote = noteIdx;
+
           setFrequency(f);
           updatePitchUI(f);
           ensureVoiceAudible();
@@ -2889,7 +2949,8 @@
       });
 
       window.addEventListener('keyup', function(e) {
-        if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
+        if (isFxModalOpen) return;
 
         if (KEY_TO_NOTE[e.code] !== undefined) {
           if (activeKeyboardNote === KEY_TO_NOTE[e.code]) {
@@ -2899,9 +2960,20 @@
         }
       });
 
+      function updateChromaticReachability(oct) {
+        const chromaBtns = document.querySelectorAll('.chroma-btn');
+        chromaBtns.forEach(cb => {
+          const noteIdx = parseInt(cb.dataset.note, 10);
+          const midi = 12 * (oct + 1) + noteIdx;
+          const f = 440 * Math.pow(2, (midi - 69) / 12);
+          cb.style.display = (f >= 20 && f <= 20000) ? '' : 'none';
+        });
+      }
+
       function updatePitchUI(f) {
         const midi = freqToMidi(f);
         const pitch = midiToPitch(midi);
+        selectedOctave = Math.max(0, Math.min(10, pitch.octave));
 
         const dispHz = document.getElementById('disp-hz');
         const dispCents = document.getElementById('disp-cents');
@@ -2941,25 +3013,56 @@
             cb.classList.remove('active');
           }
         });
+        updateChromaticReachability(selectedOctave);
+      }
+
+      function bindKnobElement(knob, onValueChange) {
+        let isDragging = false;
+        let startY = 0;
+        let startVal = 0;
+
+        const min = parseFloat(knob.dataset.min);
+        const max = parseFloat(knob.dataset.max);
+
+        function setVal(v) {
+          v = Math.max(min, Math.min(max, v));
+          knob.dataset.val = v;
+          const pct = (v - min) / (max - min);
+          const deg = -135 + pct * 270;
+          knob.querySelector('.knob-pointer-line').style.transform = `translateX(-50%) rotate(${deg}deg)`;
+          if (onValueChange) onValueChange(v);
+        }
+
+        setVal(parseFloat(knob.dataset.val));
+
+        knob.addEventListener('pointerdown', (e) => {
+          isDragging = true;
+          startY = e.clientY;
+          startVal = parseFloat(knob.dataset.val);
+          knob.setPointerCapture(e.pointerId);
+          e.preventDefault();
+        });
+
+        knob.addEventListener('pointermove', (e) => {
+          if (!isDragging) return;
+          const deltaY = startY - e.clientY;
+          const range = max - min;
+          const step = (deltaY / 120) * range;
+          setVal(startVal + step);
+        });
+
+        knob.addEventListener('pointerup', (e) => {
+          if (isDragging) {
+            isDragging = false;
+            try { knob.releasePointerCapture(e.pointerId); } catch(err) {}
+          }
+        });
       }
 
       function setupKnobs() {
         const wheels = document.querySelectorAll('.knob-wheel');
         wheels.forEach(knob => {
-          let isDragging = false;
-          let startY = 0;
-          let startVal = 0;
-
-          const min = parseFloat(knob.dataset.min);
-          const max = parseFloat(knob.dataset.max);
-
-          function setVal(v) {
-            v = Math.max(min, Math.min(max, v));
-            knob.dataset.val = v;
-            const pct = (v - min) / (max - min);
-            const deg = -135 + pct * 270;
-            knob.querySelector('.knob-pointer-line').style.transform = `translateX(-50%) rotate(${deg}deg)`;
-
+          bindKnobElement(knob, (v) => {
             if (knob.id === 'knob-volume') {
               updateVolume(v);
               document.getElementById('val-volume').textContent = Math.round(v) + '%';
@@ -2988,31 +3091,6 @@
               feedbackVal = v;
               updateFeedbackGain();
               document.getElementById('val-fb').textContent = Math.round(v) + '%';
-            }
-          }
-
-          setVal(parseFloat(knob.dataset.val));
-
-          knob.addEventListener('pointerdown', (e) => {
-            isDragging = true;
-            startY = e.clientY;
-            startVal = parseFloat(knob.dataset.val);
-            knob.setPointerCapture(e.pointerId);
-            e.preventDefault();
-          });
-
-          knob.addEventListener('pointermove', (e) => {
-            if (!isDragging) return;
-            const deltaY = startY - e.clientY;
-            const range = max - min;
-            const step = (deltaY / 120) * range;
-            setVal(startVal + step);
-          });
-
-          knob.addEventListener('pointerup', (e) => {
-            if (isDragging) {
-              isDragging = false;
-              try { knob.releasePointerCapture(e.pointerId); } catch(err) {}
             }
           });
         });
@@ -3231,6 +3309,8 @@
             btn.classList.add('active');
             selectedOctave = parseInt(btn.dataset.oct, 10);
             document.getElementById('val-octave').textContent = `OCTAVE ${selectedOctave}`;
+            document.querySelectorAll('.chroma-btn').forEach(cb => cb.classList.remove('active'));
+            updateChromaticReachability(selectedOctave);
           });
         });
 
@@ -3240,6 +3320,7 @@
             const noteIdx = parseInt(btn.dataset.note, 10);
             const targetMidi = 12 * (selectedOctave + 1) + noteIdx;
             const f = 440 * Math.pow(2, (targetMidi - 69) / 12);
+            if (f < 20 || f > 20000) return;
             setFrequency(f);
             updatePitchUI(f);
             ensureVoiceAudible();
@@ -3377,42 +3458,75 @@
           });
         });
 
-        const persistSlider = document.getElementById('visual-persist-slider');
-        const valPersist = document.getElementById('val-persist');
-        if (persistSlider) {
-          persistSlider.addEventListener('input', () => {
-            const pct = Math.max(0, Math.min(95, parseInt(persistSlider.value, 10) || 0));
-            visualPersistence = pct / 100;
-            if (valPersist) valPersist.textContent = `${pct}%`;
-          });
-        }
-
-        const btnScaleLin = document.getElementById('btn-scale-lin');
-        const btnScaleLog = document.getElementById('btn-scale-log');
-        if (btnScaleLin && btnScaleLog) {
-          btnScaleLin.addEventListener('click', () => {
-            isLogFreqScale = false;
-            btnScaleLin.classList.add('active');
-            btnScaleLog.classList.remove('active');
-          });
-          btnScaleLog.addEventListener('click', () => {
-            isLogFreqScale = true;
-            btnScaleLog.classList.add('active');
-            btnScaleLin.classList.remove('active');
-          });
-        }
-
         const btnCrtGoni = document.getElementById('btn-crt-goni');
         if (btnCrtGoni) {
-          btnCrtGoni.addEventListener('click', () => {
+          btnCrtGoni.addEventListener('click', (e) => {
+            e.stopPropagation();
             isGoniometerMode = !isGoniometerMode;
             btnCrtGoni.classList.toggle('active', isGoniometerMode);
+            btnCrtGoni.textContent = isGoniometerMode ? 'GONI: ON' : 'GONI: OFF';
+          });
+        }
+
+        const btnOpenFxBox = document.getElementById('btn-open-fx-box');
+        const fxCodeModal = document.getElementById('fx-code-modal');
+        const btnCloseFxBox = document.getElementById('btn-close-fx-box');
+        const fxCodeInput = document.getElementById('fx-code-input');
+        const fxCodeStatus = document.getElementById('fx-code-status');
+        const btnApplyFxCode = document.getElementById('btn-apply-fx-code');
+        const btnClearFxCode = document.getElementById('btn-clear-fx-code');
+
+        function setFxModalOpen(open) {
+          isFxModalOpen = open;
+          if (fxCodeModal) fxCodeModal.style.display = open ? 'flex' : 'none';
+          const pb = document.querySelector('.panel-body-tight');
+          if (pb && inputSourceMode === 'synth') {
+            pb.style.pointerEvents = open ? 'none' : '';
+            pb.style.opacity = open ? '0.45' : '';
+          }
+        }
+
+        if (btnOpenFxBox && fxCodeModal) {
+          btnOpenFxBox.addEventListener('click', () => {
+            if (fxCodeStatus) fxCodeStatus.textContent = '';
+            setFxModalOpen(true);
+            if (fxCodeInput) fxCodeInput.focus();
+          });
+        }
+        if (btnCloseFxBox && fxCodeModal) {
+          btnCloseFxBox.addEventListener('click', () => {
+            setFxModalOpen(false);
+          });
+        }
+        if (fxCodeModal) {
+          fxCodeModal.addEventListener('click', (e) => {
+            if (e.target === fxCodeModal) setFxModalOpen(false);
+          });
+        }
+        if (btnApplyFxCode && fxCodeInput) {
+          btnApplyFxCode.addEventListener('click', () => {
+            const code = fxCodeInput.value.trim();
+            if (!code) return;
+            try {
+              const run = new Function('JarrEffects', code);
+              run(window.JarrEffects);
+              setFxModalOpen(false);
+            } catch (err) {
+              if (fxCodeStatus) fxCodeStatus.textContent = 'ERR: ' + err.message;
+            }
+          });
+        }
+        if (btnClearFxCode) {
+          btnClearFxCode.addEventListener('click', () => {
+            if (window.JarrEffects) window.JarrEffects.clear();
+            if (fxCodeStatus) fxCodeStatus.textContent = 'CLEARED';
           });
         }
 
         const btnRecordSurface = document.getElementById('btn-record-surface');
         const btnRecordSheet = document.getElementById('btn-record-sheet');
         const btnRecordToggle = document.getElementById('btn-record-toggle');
+        const btnRecordAudio = document.getElementById('btn-record-audio');
         const btnUploadAudio = document.getElementById('btn-upload-audio');
         const btnMicToggle = document.getElementById('btn-mic-toggle');
         const audioUploadInput = document.getElementById('audio-upload-input');
@@ -3466,6 +3580,12 @@
             } else if (recordState === 'recording') {
               stopRecording();
             }
+          });
+        }
+
+        if (btnRecordAudio) {
+          btnRecordAudio.addEventListener('click', () => {
+            toggleAudioRecording();
           });
         }
 
@@ -3905,6 +4025,7 @@
           micGainNode.connect(analyserNode);
           if (channelSplitter) micGainNode.connect(channelSplitter);
           if (recordDestNode) micGainNode.connect(recordDestNode);
+          if (wavTapGain) micGainNode.connect(wavTapGain);
 
           isAudioRunning = true;
           setInputSourceMode('mic');
@@ -5393,6 +5514,122 @@
         });
       }
 
+      let audRecording = false;
+      let audChunksL = [];
+      let audChunksR = [];
+      let audStartTime = 0;
+      let audTimerInterval = null;
+
+      async function toggleAudioRecording() {
+        const btn = document.getElementById('btn-record-audio');
+        if (!audRecording) {
+          if (!audioCtx) initWebAudio();
+          if (audioCtx.state === 'suspended') {
+            await audioCtx.resume();
+          }
+          audChunksL = [];
+          audChunksR = [];
+          audStartTime = performance.now();
+          audRecording = true;
+          if (btn) {
+            btn.textContent = '00:00';
+            btn.classList.add('recording');
+          }
+          audTimerInterval = setInterval(() => {
+            if (btn && audRecording) {
+              btn.textContent = formatRecDuration(performance.now() - audStartTime);
+            }
+          }, 200);
+        } else {
+          audRecording = false;
+          if (audTimerInterval) {
+            clearInterval(audTimerInterval);
+            audTimerInterval = null;
+          }
+          if (btn) {
+            btn.disabled = true;
+            btn.textContent = 'WAV...';
+          }
+          exportWavAudio();
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = 'REC AUD';
+            btn.classList.remove('recording');
+          }
+        }
+      }
+
+      function exportWavAudio() {
+        const chunksL = audChunksL;
+        const chunksR = audChunksR;
+        audChunksL = [];
+        audChunksR = [];
+
+        let totalSamples = 0;
+        for (let i = 0; i < chunksL.length; i++) totalSamples += chunksL[i].length;
+        if (totalSamples === 0) return;
+
+        const sampleRate = audioCtx ? audioCtx.sampleRate : 48000;
+        const numChannels = 2;
+        const bytesPerSample = 3; // 24-bit studio PCM
+        const blockAlign = numChannels * bytesPerSample;
+        const byteRate = sampleRate * blockAlign;
+        const dataSize = totalSamples * blockAlign;
+        const buffer = new ArrayBuffer(44 + dataSize);
+        const view = new DataView(buffer);
+
+        function writeStr(offset, str) {
+          for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+        }
+
+        writeStr(0, 'RIFF');
+        view.setUint32(4, 36 + dataSize, true);
+        writeStr(8, 'WAVE');
+        writeStr(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true); // PCM
+        view.setUint16(22, numChannels, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, byteRate, true);
+        view.setUint16(32, blockAlign, true);
+        view.setUint16(34, 24, true); // 24-bit
+        writeStr(36, 'data');
+        view.setUint32(40, dataSize, true);
+
+        let outPos = 44;
+        for (let c = 0; c < chunksL.length; c++) {
+          const L = chunksL[c];
+          const R = chunksR[c];
+          for (let i = 0; i < L.length; i++) {
+            const sL = Math.max(-1, Math.min(1, L[i]));
+            const iL = Math.round(sL * 8388607);
+            view.setUint8(outPos, iL & 0xff);
+            view.setUint8(outPos + 1, (iL >> 8) & 0xff);
+            view.setUint8(outPos + 2, (iL >> 16) & 0xff);
+            outPos += 3;
+
+            const sR = Math.max(-1, Math.min(1, R[i]));
+            const iR = Math.round(sR * 8388607);
+            view.setUint8(outPos, iR & 0xff);
+            view.setUint8(outPos + 1, (iR >> 8) & 0xff);
+            view.setUint8(outPos + 2, (iR >> 16) & 0xff);
+            outPos += 3;
+          }
+        }
+
+        const blob = new Blob([buffer], { type: 'audio/wav' });
+        const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = url;
+        a.download = `jarr-o-audio-${stamp}.wav`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
       function stopRecording() {
         if (recordState !== 'recording' || !mediaRecorder) return;
         recordState = 'stopping';
@@ -5457,12 +5694,130 @@
         }).catch(() => {});
       }
 
+      // =====================================================================
+      // PLUGGABLE EXTRA EFFECT CONTROLS API (window.JarrEffects)
+      // =====================================================================
+      window.JarrEffects = {
+        register(cfg) {
+          if (!cfg || !cfg.id) return;
+          this.remove(cfg.id);
+
+          const isToggle = cfg.type === 'toggle' || (cfg.type !== 'knob' && typeof cfg.value === 'boolean');
+          const getAudioContextBundle = () => ({
+            audioCtx,
+            droneGainNode,
+            driveGainNode,
+            masterGainNode,
+            reverbWetGain,
+            feedbackGainNode,
+            compressorLimiter
+          });
+
+          const attachRemoveBtn = (parentEl) => {
+            parentEl.style.position = 'relative';
+            const del = document.createElement('span');
+            del.textContent = '×';
+            del.title = 'Remove Effect';
+            del.style.cssText = 'position:absolute; top:1px; right:2px; font-size:9px; line-height:1; color:#777; cursor:pointer; padding:0 2px; z-index:2;';
+            del.addEventListener('pointerdown', (e) => e.stopPropagation());
+            del.addEventListener('click', (e) => {
+              e.stopPropagation();
+              this.remove(cfg.id);
+            });
+            del.addEventListener('mouseenter', () => { del.style.color = '#fff'; });
+            del.addEventListener('mouseleave', () => { del.style.color = '#777'; });
+            parentEl.appendChild(del);
+          };
+
+          if (isToggle) {
+            const box = document.getElementById('extra-effects-switches');
+            if (!box) return;
+            let active = !!cfg.value;
+            const btn = document.createElement('button');
+            btn.className = 'action-btn' + (active ? ' active' : '');
+            btn.dataset.extraEffectId = cfg.id;
+            const span = document.createElement('span');
+            const label = (cfg.label || cfg.id).toUpperCase();
+            span.textContent = `${label}: ${active ? 'ON' : 'OFF'}`;
+            btn.appendChild(span);
+            attachRemoveBtn(btn);
+
+            btn.addEventListener('click', () => {
+              active = !active;
+              btn.classList.toggle('active', active);
+              span.textContent = `${label}: ${active ? 'ON' : 'OFF'}`;
+              if (typeof cfg.onChange === 'function') cfg.onChange(active, getAudioContextBundle());
+            });
+
+            box.appendChild(btn);
+            box.style.display = 'flex';
+            if (typeof cfg.onChange === 'function') cfg.onChange(active, getAudioContextBundle());
+          } else {
+            const grid = document.getElementById('extra-effects-knobs');
+            if (!grid) return;
+            const min = cfg.min !== undefined ? cfg.min : 0;
+            const max = cfg.max !== undefined ? cfg.max : 100;
+            const initVal = cfg.value !== undefined ? cfg.value : min;
+            const unit = cfg.unit !== undefined ? cfg.unit : '%';
+
+            const cell = document.createElement('div');
+            cell.className = 'knob-cell';
+            cell.dataset.extraEffectId = cfg.id;
+            attachRemoveBtn(cell);
+
+            const lbl = document.createElement('span');
+            lbl.className = 'knob-label-text';
+            lbl.textContent = cfg.label || cfg.id;
+
+            const wheel = document.createElement('div');
+            wheel.className = 'knob-wheel';
+            wheel.id = `knob-extra-${cfg.id}`;
+            wheel.dataset.min = String(min);
+            wheel.dataset.max = String(max);
+            wheel.dataset.val = String(initVal);
+
+            const ptr = document.createElement('div');
+            ptr.className = 'knob-pointer-line';
+            wheel.appendChild(ptr);
+
+            const reading = document.createElement('span');
+            reading.className = 'knob-reading';
+            reading.textContent = `${Math.round(initVal)}${unit}`;
+
+            cell.appendChild(lbl);
+            cell.appendChild(wheel);
+            cell.appendChild(reading);
+            grid.appendChild(cell);
+            grid.style.display = 'grid';
+
+            bindKnobElement(wheel, (v) => {
+              reading.textContent = `${Math.round(v)}${unit}`;
+              if (typeof cfg.onChange === 'function') cfg.onChange(v, getAudioContextBundle());
+            });
+          }
+        },
+        remove(id) {
+          document.querySelectorAll(`[data-extra-effect-id="${id}"]`).forEach(el => el.remove());
+          const grid = document.getElementById('extra-effects-knobs');
+          const box = document.getElementById('extra-effects-switches');
+          if (grid && grid.children.length === 0) grid.style.display = 'none';
+          if (box && box.children.length === 0) box.style.display = 'none';
+        },
+        clear() {
+          const grid = document.getElementById('extra-effects-knobs');
+          const box = document.getElementById('extra-effects-switches');
+          if (grid) { grid.innerHTML = ''; grid.style.display = 'none'; }
+          if (box) { box.innerHTML = ''; box.style.display = 'none'; }
+        }
+      };
+
       function initApp() {
         resizeCanvas();
         setupKnobs();
         setupUI();
         initWebMidi();
         updatePitchUI(currentFreq);
+        updateChromaticReachability(selectedOctave);
         updateToneUI(toneVal);
         updatePickupUI();
         const mathEl = document.getElementById('math-equation');
