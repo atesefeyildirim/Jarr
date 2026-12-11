@@ -10,13 +10,11 @@
 
 **Jarr O)))** is a zero-dependency, single-file WebAudio + HTML5 Canvas audio workstation (`index.html`) built for deep sub-harmonic synthesis, scientific time-frequency surgery, live guitar amplification, and real-time physical/synesthetic visualization.
 
-The architecture, sonic philosophy, and visual austerity of **Jarr O)))** draw direct inspiration from four foundational forces in heavy, mathematical, and electronic music:
+The architecture, sonic philosophy, and visual austerity of **Jarr O)))** draw direct inspiration from two foundational forces in heavy and electronic music:
 
 | Influence | Conceptual & Sonic Contribution to Jarr O))) |
 | :--- | :--- |
 | **Sunn O)))** | Monolithic sub-octave drone weight, Model T preamp saturation, `8x10` / `4x12` cabinet air displacement, and self-oscillating acoustic feedback sustain. |
-| **Aphex Twin** | Mathematical waveshaping kernels $f(x)$, spectrogram-as-canvas sound synthesis, time-frequency painting, and surgical STFT/ISTFT phase manipulation. |
-| **Tool** | Tight harmonic/rhythmic precision, algebraic distortion curves, dynamic transient articulation, and dark resonant midrange authority. |
 | **Karlheinz Stockhausen** | *Elektronische Musik* rigor: continuous `20 Hz – 20,000 Hz` frequency sweeps, additive overtone construction, micro-timbral control, and scientific visual notation. |
 
 ---
@@ -49,35 +47,35 @@ The architecture, sonic philosophy, and visual austerity of **Jarr O)))** draw d
 
 ### 1. Master Workstation Signal & Tab Isolation Architecture
 
-All three modules (`PANEL`, `EDIT`, `AMP`) feed isolated gain buses into a single shared mastering, metering, and capture pipeline. Switching tabs triggers `hardKillAllTabAudio()` to immediately zero idle buses and flush delay/reverb feedback tails so zero audio bleeds across modules.
+All three modules (`PANEL`, `EDIT`, `AMP`) feed isolated audio buses into a single shared mastering, metering, and recording pipeline. Switching tabs immediately mutes idle modules and flushes delay/reverb tails so zero audio bleeds across workspaces.
 
 ```mermaid
 flowchart LR
     subgraph SOURCES ["Isolated Workstation Modules"]
         P["[ PANEL ] Sub-Doom Synth<br/>Oscillators + Math Shaper + Pickups + Feedback"]
-        E["[ EDIT ] STFT Engine<br/>editPlaybackBuffer (48 kHz ISTFT)"]
-        A["[ AMP ] Live Hardware Stack<br/>getUserMedia -> Gate -> Preamp -> Tone -> Cab IR"]
+        E["[ EDIT ] STFT Engine<br/>48 kHz Spectral Resynthesis Playback"]
+        A["[ AMP ] Live Hardware Stack<br/>Audio Input -> Gate -> Preamp -> Tone -> Cab IR"]
     end
 
     subgraph BUSES ["Mutually Exclusive Tab Buses"]
-        PB["panelOutputBus"]
-        EB["editOutputBus"]
-        AB["ampOutputBus"]
+        PB["PANEL Bus"]
+        EB["EDIT Bus"]
+        AB["AMP Bus"]
     end
 
     subgraph MASTER ["Shared Master & Analysis Chain"]
-        MG["masterGainNode"]
-        CL["compressorLimiter"]
-        OV["outputVolumeNode"]
-        AN["analyserNode (FFT 4096)"]
-        SP["channelSplitter (L/R)"]
-        RD["recordDestNode (MediaStream)"]
-        SPK["AudioDestination (Speakers)"]
+        MG["Master Gain"]
+        CL["Compressor / Limiter"]
+        OV["Output Volume"]
+        AN["Spectrum Analyzer (FFT 4096)"]
+        SP["Stereo Splitter (L/R)"]
+        RD["Recording Stream"]
+        SPK["Speakers / Headphones"]
     end
 
     subgraph OUTPUTS ["Real-Time Renderers & Exporters"]
-        CV["#art-canvas (60 FPS)<br/>Chladni / Portal / Waterfall / CRT / EDIT Spec"]
-        OSC["#oscilloscope-canvas<br/>Time-Domain y(t) + Synesthesia Color"]
+        CV["Main Display (60 FPS)<br/>Chladni / Portal / Waterfall / CRT / EDIT Spec"]
+        OSC["Oscilloscope Bar<br/>Time-Domain y(t) + Synesthesia Color"]
         VU["Analog VU + LUFS / Crest"]
         REC["REC VID / REC AUD / REC SPEC / REC SURFACE"]
     end
@@ -95,39 +93,39 @@ flowchart LR
 
 ### 2. `EDIT` Tab: Progressive STFT / ISTFT & Blank-Canvas Synthesis Pipeline
 
-The `EDIT` workstation runs a pure-JavaScript Radix-2 Cooley-Tukey Complex FFT/IFFT engine (`fftSize`: `1024 / 2048 / 4096 / 8192`, `hopSize = fftSize / 4`, periodic Hann window with strict COLA overlap-add normalization).
+The `EDIT` workstation runs a built-in Complex FFT/IFFT engine (`1024 / 2048 / 4096 / 8192` window sizes with overlap-add resynthesis).
 
 ```mermaid
 flowchart TD
     IN{"Source Mode"}
-    IN -->|"File Loaded"| PROG["Progressive Chunked STFT<br/>(Left-to-Right Real-Time Canvas Render)"]
-    IN -->|"Blank Canvas (1-120s)"| BLANK["Zeroed STFT Matrix<br/>(editMags / editPhases / editDbQuant)"]
+    IN -->|"File Loaded"| PROG["Progressive Chunked STFT<br/>(Left-to-Right Real-Time Spectrogram Render)"]
+    IN -->|"Blank Canvas (1-120s)"| BLANK["Empty Playable Spectral Matrix"]
 
-    PROG --> LUT["Uint32Array Colormap LUT (23 Palettes)<br/>+ Log Spectral Centroid Tone (100-4500 Hz)"]
+    PROG --> LUT["23-Palette Color Mapping<br/>+ Log Spectral Centroid Tone (100-4500 Hz)"]
     BLANK --> LUT
 
     LUT --> TOOLS{"Active Tool"}
-    TOOLS -->|"INST / NORM / HARM / CLONE / SURGERY"| MUT["Mutate editMags & editPhases<br/>+ Push 15-Level Undo Snapshot"]
-    TOOLS -->|"POINTER [9]"| SEEK["Non-Destructive Seek / Inspect / Cue Pins<br/>(Zero Audio Mutation)"]
+    TOOLS -->|"INST / NORM / HARM / CLONE / SURGERY"| MUT["Modify Time-Frequency Bins<br/>+ Push 15-Level Undo Snapshot"]
+    TOOLS -->|"POINTER [9]"| SEEK["Non-Destructive Seek / Inspect / Cue Pins<br/>(Zero Audio Changes)"]
 
-    MUT --> ISTFT["Windowed Overlap-Add ISTFT (<50 ms)<br/>Splice [minFrame-4 .. maxFrame+4]"]
-    ISTFT --> BUF["editPlaybackBuffer -> editOutputBus"]
+    MUT --> ISTFT["Fast Windowed Resynthesis (<50 ms)<br/>Updates Only Painted Time Range"]
+    ISTFT --> BUF["Live Editable Audio Buffer"]
 ```
 
 ### 3. `AMP` Tab: Real-Time Low-Latency Hardware Guitar DSP Chain
 
 ```mermaid
 flowchart LR
-    MIC["getUserMedia (Raw Audio)<br/>EC=off, NS=off, AGC=off"] --> ROUTER["ChannelSplitter / Merger<br/>CH1 Mono / CH2 Mono / Stereo"]
+    MIC["Raw Hardware Input<br/>(Browser Speech Processing Disabled)"] --> ROUTER["Channel Router<br/>CH1 Mono / CH2 Mono / Stereo"]
     ROUTER --> TRIM["In Trim (-12 to +24 dB)"]
-    TRIM --> GATE["RMS Envelope Noise Gate<br/>(Threshold & Release)"]
+    TRIM --> GATE["Envelope Noise Gate<br/>(Threshold & Release)"]
     GATE --> PRE["Pre-Gain + Tube Bias + Bright<br/>Voicing / Math Kernel f(x)"]
     PRE --> TONE["4-Band Tone Stack<br/>Bass / Mid / Treble / Presence"]
     TONE --> SAG["Power Amp Sag Compressor"]
-    SAG --> CAB["Convolver Cabinet IR<br/>4x12 / 2x12 / 8x10 / 1x15 / Bypass"]
+    SAG --> CAB["Cabinet IR Simulator<br/>4x12 / 2x12 / 8x10 / 1x15 / Bypass"]
     CAB --> AXIS["Mic Axis Filter (On/Off)"]
     AXIS --> FX["Stereo Delay & Amp Reverb"]
-    FX --> BUS["ampOutputBus -> Visualizers"]
+    FX --> BUS["AMP Output -> Visualizers"]
 ```
 
 ---
@@ -136,37 +134,37 @@ flowchart LR
 
 ### Table 1: Tab Isolation & Audio Lifecycle Logic
 
-| Active Tab | Outgoing Audio State | Incoming Bus Gain | `#art-canvas` Pipeline | `PANEL` Visual Mode on Return |
+| Active Tab | Outgoing Audio State | Active Bus | Main Display | `PANEL` Visual Mode on Return |
 | :--- | :--- | :--- | :--- | :--- |
-| **`PANEL`** | Kills `EDIT` playback & `AMP` `MediaStream` tracks; flushes delays/reverb | `panelOutputBus = 1.0`, `edit/amp = 0.0` | `Chladni` / `Portal` / `Waterfall` / `CRT` | Resets to `[1] Chladni Sand Plate` |
-| **`EDIT`** | Silences `droneGainNode`, `pinchGainNode`, `feedbackGainNode`, `AMP` | `editOutputBus = 1.0`, `panel/amp = 0.0` | Interactive STFT Spectrogram + Overlays | N/A |
-| **`AMP`** | Silences `PANEL` synth, `UPLOAD` player, `MIC`, and `EDIT` playback | `ampOutputBus = 1.0`, `panel/edit = 0.0` | `Chladni` / `Portal` / `Waterfall` / `CRT` driven by live guitar | N/A |
+| **`PANEL`** | Stops `EDIT` playback & `AMP` live input; flushes delays/reverb | `PANEL` active (`EDIT`/`AMP` muted) | `Chladni` / `Portal` / `Waterfall` / `CRT` | Resets to `[1] Chladni Sand Plate` |
+| **`EDIT`** | Silences `PANEL` synth/drone/feedback & `AMP` input | `EDIT` active (`PANEL`/`AMP` muted) | Interactive STFT Spectrogram + Overlays | N/A |
+| **`AMP`** | Silences `PANEL` synth, `UPLOAD`, `MIC`, and `EDIT` playback | `AMP` active (`PANEL`/`EDIT` muted) | `Chladni` / `Portal` / `Waterfall` / `CRT` driven by live guitar | N/A |
 
 ### Table 2: `PANEL` Input Source Mutual Exclusion Logic
 
-| Input Mode (`inputSourceMode`) | Synth Keyboard / Mouse Y-Glide | DSP Drone / Harmonic / Feedback | Footer Player Bar | Canvas HUD Hz Source |
+| Input Mode | Synth Keyboard / Touch & Mouse Y-Glide | DSP Drone / Harmonic / Feedback | Footer Player Bar | Canvas HUD Hz Source |
 | :--- | :--- | :--- | :--- | :--- |
-| **`synth`** (Default) | Active (`20 Hz – 20 kHz`) | Enabled & Controllable | Hidden | Active oscillator pitch |
-| **`upload`** (`UPLOAD`) | Locked (panel controls disabled) | Forced OFF (`drone=false`, `fb=0`) | Visible (Seek, Vol `0–100`, A-B Loop, Speed) | Dominant FFT peak bin |
-| **`mic`** (`MIC`) | Locked (panel controls disabled) | Forced OFF (`drone=false`, `fb=0`) | Hidden | Dominant FFT peak bin |
+| **Synth** (Default) | Active (`20 Hz – 20 kHz`) | Enabled & Controllable | Hidden | Active oscillator pitch |
+| **`UPLOAD`** | Locked (panel controls disabled) | Forced OFF | Visible (Seek, Vol `0–100`, A-B Loop, Speed) | Dominant frequency peak |
+| **`MIC`** | Locked (panel controls disabled) | Forced OFF | Hidden | Dominant frequency peak |
 
 ### Table 3: `EDIT` Context & `CLEAR DRAW` Guard Logic
 
-| `editIsBlankMode` | `[1]` Tool Slot Behavior | `editHasDrawing` Condition | `CLEAR DRAW` Button Look | `CLEAR DRAW` Action on Click |
+| Canvas Mode | `[1]` Tool Slot Behavior | Drawing State | `CLEAR DRAW` Visual Look | `CLEAR DRAW` Action on Click |
 | :--- | :--- | :--- | :--- | :--- |
-| **`true`** (Blank Canvas) | `[1] INST` (10 Physics-Calibrated Instruments) | `true` if any bin differs from `0` | Always active visual appearance | Pushes Undo snapshot; clears all drawn bins & audio buffer |
-| **`false`** (File Loaded) | `[1] CLONE` (Spectral Timbre Clone) | Ignored for `CLEAR DRAW` (`disabled`) | Always active visual appearance | Locked (never alters or wipes loaded audio spectrogram) |
+| **Blank Canvas** | `[1] INST` (10 Acoustic Instruments) | Active whenever any stroke is drawn | Always normal active appearance | Saves Undo step; clears all drawn strokes & audio |
+| **File Loaded** | `[1] CLONE` (Spectral Timbre Clone) | Locked for `CLEAR DRAW` | Always normal active appearance | Inactive (never wipes loaded audio spectrogram) |
 
-### Table 4: Engineering & Runtime Prioritization Matrix
+### Table 4: System Performance & Reliability Priorities
 
-| Priority | Subsystem | Mechanism / Invariant | Purpose |
+| Priority | Subsystem | Mechanism | Benefit |
 | :--- | :--- | :--- | :--- |
-| **P0 (Critical)** | Tab Audio Isolation | `cancelScheduledValues` + `setValueAtTime(0)` + delay node rebuild | Guarantees zero feedback runaway or cross-tab reverb bleed. |
-| **P0 (Critical)** | Non-Blocking STFT Analysis | Chunked `requestAnimationFrame` batches (`20–48` frames/tick) | Keeps UI responsive and renders spectrogram live left-to-right. |
-| **P1 (High)** | Spectrogram Render Speed | `Uint32Array` precomputed colormap LUT + `editOverlayCacheCanvas` | Eliminates per-frame GC churn; enables 60 FPS cursor & playhead overlay. |
-| **P1 (High)** | Fast Brush Resynthesis | Windowed overlap-add ISTFT `[minFrame-4 .. maxFrame+4]` | Updates edited audio in `<50 ms` on `pointerup` without full-track rebuild. |
-| **P2 (Medium)** | WebM Seekability Fix | EBML `Duration` / `SeekHead` metadata patching on `REC VID` stop | Ensures exported `.webm` recordings scrub cleanly in editors and players. |
-| **P2 (Medium)** | Acoustic Instrument Realism | Formant resonators, HNR air/rosin noise, harmonic decay $\tau_h$, vibrato | Prevents "laser beep" artifacts during blank-canvas spectral painting. |
+| **P0 (Critical)** | Tab Audio Isolation | Immediate bus mute + delay/reverb tail flush on switch | Prevents feedback runaway or cross-tab audio bleed. |
+| **P0 (Critical)** | Non-Blocking STFT Analysis | Progressive chunked spectrogram loading | Keeps UI responsive while drawing spectrogram left-to-right. |
+| **P1 (High)** | Spectrogram Render Speed | Precomputed 23-palette color lookup + cached static overlays | Smooth 60 FPS cursor, playhead, and zoom/pan interaction. |
+| **P1 (High)** | Fast Brush Resynthesis | Windowed resynthesis around painted region (`<50 ms`) | Instant audio feedback after each stroke without full rebuild. |
+| **P2 (Medium)** | WebM Seekability Fix | Duration metadata patching on `REC VID` stop | Exported `.webm` videos scrub cleanly in media players and editors. |
+| **P2 (Medium)** | Acoustic Instrument Realism | Formant resonators, breath/rosin noise, harmonic decay, vibrato | Natural instrument timbres instead of pure synthetic beeps. |
 
 ---
 
@@ -176,11 +174,11 @@ flowchart LR
 
 | Control | Location | Function |
 | :--- | :--- | :--- |
-| **`[ PANEL ]`** / **`[ EDIT ]`** / **`[ AMP ]`** | Top of `.panel-frame` | Switches between the Sub-Doom Synth, STFT Spectral Editor, and Live Hardware Amp. |
-| **`[ ? INFO ]`** | `.panel-header-strip` | Opens the technical module manual and shortcut legend for the active tab. |
-| **Ignite Modal (`CLICK TO IGNITE`)** | Startup overlay | Unlocks WebAudio `AudioContext` on first user gesture. |
-| **Right Canvas (`#art-canvas`)** | Right viewport | Displays real-time visualizers (`PANEL`/`AMP`) or interactive spectrogram (`EDIT`). |
-| **Bottom Oscilloscope (`#oscilloscope-canvas`)** | Bottom of canvas | Live waveform $y(t)$ with peak-to-peak `Vpp` readout; in `EDIT`, colored by active playhead tone (white when idle). |
+| **`[ PANEL ]`** / **`[ EDIT ]`** / **`[ AMP ]`** | Top of Control Frame | Switches between the Sub-Doom Synth, STFT Spectral Editor, and Live Hardware Amp. |
+| **`[ ? INFO ]`** | Header Strip | Opens the technical module manual and shortcut legend for the active tab. |
+| **Ignite Overlay (`IGNITE`)** | Startup Screen | Unlocks audio engine on first user gesture and starts initial drone swell. |
+| **Main Display Canvas** | Right (Desktop) / Top (Mobile) | Displays real-time visualizers (`PANEL`/`AMP`) or interactive spectrogram (`EDIT`). |
+| **Bottom Oscilloscope Bar** | Bottom of Canvas | Live waveform $y(t)$ with peak-to-peak `Vpp` readout; in `EDIT`, colored by active playhead tone (white when idle). |
 
 ---
 
@@ -190,7 +188,7 @@ flowchart LR
 - **Octave Buttons (`O0` – `10`):** Selects base octave from `0` to `10`. Unreachable notes outside `20 Hz – 20,000 Hz` are automatically marked unreachable.
 - **12 Note Keys (`C` – `B`):** Clickable piano keys mapped to keyboard keys `A, W, S, E, D, F, T, G, Y, H, U, J`.
 - **Pitch Banner & Tuning Needle:** Displays exact frequency (`Hz`), MIDI note label, and cents deviation.
-- **Canvas Y-Glide & Wheel:** Move mouse vertically on `#art-canvas` (while holding left click or `DRONE: ON`) for continuous `20 Hz – 20 kHz` pitch glide; scroll mouse wheel to sweep Tone LPF (`0–100`) and synesthetic color.
+- **Canvas Y-Glide & Wheel:** Drag vertically on the canvas (desktop or mobile touch) for continuous `20 Hz – 20 kHz` pitch glide; scroll mouse wheel to sweep Tone LPF (`0–100`) and synesthetic color.
 
 #### 2. Pickups Matrix
 - **`BRIDGE` / `NECK` / `BOTH` / `SPLIT`:** Emulates dual-humbucker and split-coil pickup filtering curves with live coil activation LEDs.
@@ -208,15 +206,15 @@ flowchart LR
 - **`DRONE: OFF/ON`:** Latches continuous synth sustain without holding mouse/key.
 - **`HARMONIC: OFF/ON`:** Engages high-octave pinch harmonic flageolet squeal.
 - **`FEEDBACK: ON/OFF`:** Toggles the bandpass-filtered feedback delay resonator.
-- **`+ FX` (`#btn-open-fx-box`):** Opens the live `JarrEffects` code injector modal to register custom runtime knobs and switches (with per-FX `×` removal).
+- **`+ FX`:** Opens the custom FX injector modal to add runtime knobs and switches (with per-FX `×` removal).
 
 #### 4. Preset Bank
-- **Name Field + `SAVE`:** Saves current synth parameters, math equation, and pickup mode to `localStorage`.
+- **Name Field + `SAVE`:** Saves current synth parameters, math equation, and pickup mode locally in your browser.
 - **Dropdown + `×`:** Loads or deletes saved presets.
 - **`EXP` / `IMP`:** Exports or imports the preset bank as `.json`.
 
 #### 5. Math Wave-Shaper `f(x)`
-- **Equation Input (`#math-equation`):** Evaluates custom algebraic transfer functions (supports `x, sin, cos, tan, tanh, abs, sign, sqrt, pow, pi, e`) with live curve preview.
+- **Equation Input:** Evaluates custom algebraic transfer functions (supports `x, sin, cos, tan, tanh, abs, sign, sqrt, pow, pi, e`) with live curve preview.
 - **Preset Equations:** `Tube Sat`, `Cubic Fuzz`, `Sine Fold`, `Hard Tan`, `Rectified`, `Doom Tanh`.
 
 #### 6. Visual Mode
@@ -292,7 +290,7 @@ flowchart LR
 - **Capture Controls Bar (6 Equal-Sized Buttons):**
   - **`REC SURFACE`:** Records live FFT frames and exports a high-resolution **3D Spectrum Surface** `.jpg`.
   - **`REC SPEC`:** Records live FFT frames and exports a high-resolution **Spectrogram Sheet** `.jpg` with peak `Hz`, peak `dB`, `BPM`, note, and predicted genre classification.
-  - **`REC VID`:** Captures `#art-canvas` + `#oscilloscope-canvas` + HUD (`60 FPS`) muxed with master audio, patching WebM duration metadata for reliable seeking.
+  - **`REC VID`:** Captures the main visualizer + oscilloscope + HUD (`60 FPS`) muxed with master audio, with seekable duration metadata.
   - **`REC AUD`:** Records high-quality master audio and exports `.wav` / `.webm` audio.
   - **`UPLOAD` / `RESET`:** Loads local audio into `PANEL` visualizers (`RESET` restores synth mode).
   - **`MIC`:** Routes live microphone input into `PANEL` visualizers with automatic synth/feedback lockout.

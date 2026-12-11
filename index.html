@@ -2453,8 +2453,32 @@
         return buffer;
       }
 
+      function unlockMobileWebAudio() {
+        try {
+          if (navigator.audioSession) navigator.audioSession.type = 'playback';
+        } catch (_) {}
+        if (!audioCtx) return;
+        if (audioCtx.state === 'suspended') {
+          try { audioCtx.resume(); } catch (_) {}
+        }
+        try {
+          const b = audioCtx.createBuffer(1, 1, audioCtx.sampleRate || 48000);
+          const s = audioCtx.createBufferSource();
+          s.buffer = b;
+          s.connect(audioCtx.destination);
+          s.start(0);
+        } catch (_) {}
+      }
+
       function initWebAudio() {
-        if (audioCtx) return;
+        if (audioCtx) {
+          unlockMobileWebAudio();
+          return;
+        }
+
+        try {
+          if (navigator.audioSession) navigator.audioSession.type = 'playback';
+        } catch (_) {}
 
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         audioCtx = new AudioContextClass();
@@ -2560,33 +2584,42 @@
         channelSplitter.connect(analyserR, 1);
         outputVolumeNode.connect(audioCtx.destination);
 
-        recordDestNode = audioCtx.createMediaStreamDestination();
-        outputVolumeNode.connect(recordDestNode);
+        try {
+          recordDestNode = audioCtx.createMediaStreamDestination();
+          outputVolumeNode.connect(recordDestNode);
+        } catch (_) {
+          recordDestNode = null;
+        }
 
-        wavTapGain = audioCtx.createGain();
-        wavTapGain.gain.setValueAtTime(1.0, audioCtx.currentTime);
-        outputVolumeNode.connect(wavTapGain);
+        try {
+          wavTapGain = audioCtx.createGain();
+          wavTapGain.gain.setValueAtTime(1.0, audioCtx.currentTime);
+          outputVolumeNode.connect(wavTapGain);
 
-        wavProcessor = audioCtx.createScriptProcessor(4096, 2, 2);
-        wavSilentSink = audioCtx.createGain();
-        wavSilentSink.gain.setValueAtTime(0.0, audioCtx.currentTime);
-        wavTapGain.connect(wavProcessor);
-        wavProcessor.connect(wavSilentSink);
-        wavSilentSink.connect(audioCtx.destination);
-        wavProcessor.onaudioprocess = (ev) => {
-          if (!audRecording) return;
-          const inBuf = ev.inputBuffer;
-          const ch0 = inBuf.getChannelData(0);
-          const ch1 = inBuf.numberOfChannels > 1 ? inBuf.getChannelData(1) : ch0;
-          audChunksL.push(new Float32Array(ch0));
-          audChunksR.push(new Float32Array(ch1));
-        };
+          wavProcessor = audioCtx.createScriptProcessor(4096, 2, 2);
+          wavSilentSink = audioCtx.createGain();
+          wavSilentSink.gain.setValueAtTime(0.0, audioCtx.currentTime);
+          wavTapGain.connect(wavProcessor);
+          wavProcessor.connect(wavSilentSink);
+          wavSilentSink.connect(audioCtx.destination);
+          wavProcessor.onaudioprocess = (ev) => {
+            if (!audRecording) return;
+            const inBuf = ev.inputBuffer;
+            const ch0 = inBuf.getChannelData(0);
+            const ch1 = inBuf.numberOfChannels > 1 ? inBuf.getChannelData(1) : ch0;
+            audChunksL.push(new Float32Array(ch0));
+            audChunksR.push(new Float32Array(ch1));
+          };
+        } catch (_) {
+          wavProcessor = null;
+        }
 
         uploadedAudioGainNode = audioCtx.createGain();
         uploadedAudioGainNode.gain.setValueAtTime(1.0, audioCtx.currentTime);
         uploadedAudioGainNode.connect(panelOutputBus);
 
         setupSynthesizerCluster();
+        unlockMobileWebAudio();
 
         isAudioRunning = true;
       }
@@ -10380,6 +10413,10 @@
         document.getElementById('btn-edit-retint-box')?.addEventListener('click', () => applyMarqueeOperation('retint'));
         document.getElementById('btn-edit-dirt-box')?.addEventListener('click', () => applyMarqueeOperation('dirt'));
       }
+
+      window.addEventListener('touchstart', () => {
+        if (audioCtx && audioCtx.state === 'suspended') unlockMobileWebAudio();
+      }, { passive: true });
 
       function initApp() {
         resizeCanvas();
