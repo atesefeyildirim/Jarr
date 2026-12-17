@@ -302,6 +302,49 @@
       #tab-view-edit .knob-reading { font-size: 7px; margin-top: 1px; }
     }
 
+    #tab-view-amp {
+      padding: 3px 4px;
+      gap: 3px;
+    }
+
+    #tab-view-amp .module-card {
+      padding: 3px 5px;
+    }
+
+    #tab-view-amp .module-head {
+      margin-bottom: 2px;
+    }
+
+    #tab-view-amp .knobs-grid-4x2 {
+      gap: 2.5px;
+      margin-top: 2px;
+    }
+
+    #tab-view-amp .knob-cell {
+      padding: 1.5px 1px;
+    }
+
+    #tab-view-amp .knob-label-text {
+      font-size: 6.8px;
+      margin-bottom: 1px;
+    }
+
+    #tab-view-amp .knob-wheel {
+      width: 24px;
+      height: 24px;
+    }
+
+    #tab-view-amp .knob-pointer-line {
+      top: 1px;
+      height: 7px;
+      transform-origin: 50% 9.5px;
+    }
+
+    #tab-view-amp .knob-reading {
+      font-size: 7px;
+      margin-top: 1px;
+    }
+
     .edit-zoom-slider {
       width: 100%;
       -webkit-appearance: none;
@@ -2022,29 +2065,13 @@
         <div class="tab-pane" id="tab-view-amp">
           <div class="module-card">
             <div class="module-head">
-              <span class="module-title-text">Live Tuner &amp; Telemetry</span>
-              <div style="display:flex; align-items:center; gap:5px;">
-                <span class="amp-led" id="amp-clip-led" title="Input Clip"></span>
-                <span class="module-val-badge" id="amp-latency-readout">BASE+OUT: -- ms</span>
-              </div>
-            </div>
-            <div class="pitch-banner">
-              <div>
-                <div class="pitch-hz-val" id="amp-tuner-hz">-- Hz</div>
-                <div class="pitch-cents-info" id="amp-tuner-cents">IDLE</div>
-              </div>
-              <div class="pitch-note-pill" id="amp-tuner-note">--</div>
-            </div>
-            <div class="needle-track">
-              <div class="needle-center-mark"></div>
-              <div class="needle-indicator" id="amp-tuner-needle"></div>
-            </div>
-          </div>
-
-          <div class="module-card">
-            <div class="module-head">
               <span class="module-title-text">Hardware Interface &amp; Routing</span>
-              <button id="btn-amp-engage" class="player-mini-btn scale-lamp-btn" type="button" style="width:auto; padding:0 7px;">ENGAGE LIVE AMP</button>
+              <div style="display:flex; align-items:center; gap:4px;">
+                <span class="amp-led" id="amp-clip-led" title="Input Clip"></span>
+                <span class="module-val-badge" id="amp-latency-readout" style="font-size:7px;">-- ms</span>
+                <button id="btn-amp-open-tuner" class="player-mini-btn" type="button" style="width:auto; padding:0 6px; height:15px; font-size:7px;" title="Open Resizable Precision Tuner">TUNER</button>
+                <button id="btn-amp-engage" class="player-mini-btn scale-lamp-btn" type="button" style="width:auto; padding:0 7px; height:15px; font-size:7px;">ENGAGE LIVE AMP</button>
+              </div>
             </div>
             <div class="preset-select-row">
               <select id="amp-device-select" class="preset-dropdown">
@@ -2085,7 +2112,7 @@
                 <span style="font-size:7px; font-weight:800; color:var(--text-muted); letter-spacing:0.06em;">SPECTRAL CUT GATE (DRAG TOP / BOTTOM BARS)</span>
                 <button id="btn-amp-gate-reset" class="player-mini-btn" type="button" style="width:auto; height:14px; padding:0 5px; font-size:6.5px;">RESET</button>
               </div>
-              <canvas id="amp-freq-gate-canvas" width="340" height="68" style="width:100%; height:68px; display:block; background:#020202; border:1px solid var(--border-dark); touch-action:none; cursor:ns-resize;"></canvas>
+              <canvas id="amp-freq-gate-canvas" width="340" height="58" style="width:100%; height:58px; display:block; background:#020202; border:1px solid var(--border-dark); touch-action:none; cursor:ns-resize;"></canvas>
             </div>
             <div class="knobs-grid-4x2">
               <div class="knob-cell">
@@ -2117,32 +2144,32 @@
                 <span class="knob-reading" id="val-amp-pregain">65%</span>
               </div>
               <div class="knob-cell">
+                <span class="knob-label-text">OD 1</span>
+                <div class="knob-wheel amp-knob" id="amp-knob-od1" data-min="0" data-max="100" data-val="0">
+                  <div class="knob-pointer-line"></div>
+                </div>
+                <span class="knob-reading" id="val-amp-od1">0%</span>
+              </div>
+              <div class="knob-cell">
+                <span class="knob-label-text">OD 2</span>
+                <div class="knob-wheel amp-knob" id="amp-knob-od2" data-min="0" data-max="100" data-val="0">
+                  <div class="knob-pointer-line"></div>
+                </div>
+                <span class="knob-reading" id="val-amp-od2">0%</span>
+              </div>
+              <div class="knob-cell">
+                <span class="knob-label-text">Distort</span>
+                <div class="knob-wheel amp-knob" id="amp-knob-dist" data-min="0" data-max="100" data-val="0">
+                  <div class="knob-pointer-line"></div>
+                </div>
+                <span class="knob-reading" id="val-amp-dist">0%</span>
+              </div>
+              <div class="knob-cell">
                 <span class="knob-label-text">Tube Bias</span>
                 <div class="knob-wheel amp-knob" id="amp-knob-bias" data-min="0" data-max="100" data-val="25">
                   <div class="knob-pointer-line"></div>
                 </div>
                 <span class="knob-reading" id="val-amp-bias">25%</span>
-              </div>
-              <div class="knob-cell">
-                <span class="knob-label-text">Amp Mast</span>
-                <div class="knob-wheel amp-knob" id="amp-knob-master" data-min="0" data-max="100" data-val="75">
-                  <div class="knob-pointer-line"></div>
-                </div>
-                <span class="knob-reading" id="val-amp-master">75%</span>
-              </div>
-              <div class="knob-cell">
-                <span class="knob-label-text">Bass</span>
-                <div class="knob-wheel amp-knob" id="amp-knob-bass" data-min="-15" data-max="15" data-val="3">
-                  <div class="knob-pointer-line"></div>
-                </div>
-                <span class="knob-reading" id="val-amp-bass">+3dB</span>
-              </div>
-              <div class="knob-cell">
-                <span class="knob-label-text">Mid</span>
-                <div class="knob-wheel amp-knob" id="amp-knob-mid" data-min="-15" data-max="15" data-val="-2">
-                  <div class="knob-pointer-line"></div>
-                </div>
-                <span class="knob-reading" id="val-amp-mid">-2dB</span>
               </div>
             </div>
           </div>
@@ -2150,7 +2177,15 @@
           <div class="module-card">
             <div class="module-head">
               <span class="module-title-text">Tone, Cabinet IR &amp; Stereo FX</span>
-              <button id="btn-amp-mic-axis" class="player-mini-btn scale-lamp-btn active" type="button" style="width:auto; padding:0 5px;">ON-AXIS</button>
+              <div style="display:flex; align-items:center; gap:3px;">
+                <div style="display:flex; gap:2px;">
+                  <button class="player-mini-btn amp-vis-btn active" data-mode="chladni" type="button" style="width:auto; padding:0 4px;">CHL</button>
+                  <button class="player-mini-btn amp-vis-btn" data-mode="spiral" type="button" style="width:auto; padding:0 4px;">PRT</button>
+                  <button class="player-mini-btn amp-vis-btn" data-mode="waterfall" type="button" style="width:auto; padding:0 4px;">WTF</button>
+                  <button class="player-mini-btn amp-vis-btn" data-mode="crt" type="button" style="width:auto; padding:0 4px;">CRT</button>
+                </div>
+                <button id="btn-amp-mic-axis" class="player-mini-btn scale-lamp-btn active" type="button" style="width:auto; padding:0 5px;">ON-AXIS</button>
+              </div>
             </div>
             <div class="preset-select-row" style="margin-bottom:3px;">
               <select id="amp-cab-select" class="preset-dropdown">
@@ -2174,7 +2209,21 @@
               <button id="btn-amp-load-ir" class="preset-del-btn" type="button" style="width:auto; padding:0 6px; font-size:7px;" title="Load Custom .WAV Impulse Response">LOAD IR</button>
               <input type="file" id="amp-ir-input" accept=".wav,audio/wav,audio/*" style="display:none;">
             </div>
-            <div class="knobs-grid-4x2">
+            <div class="knobs-grid-4x2" style="grid-template-columns: repeat(5, 1fr);">
+              <div class="knob-cell">
+                <span class="knob-label-text">Bass</span>
+                <div class="knob-wheel amp-knob" id="amp-knob-bass" data-min="-15" data-max="15" data-val="3">
+                  <div class="knob-pointer-line"></div>
+                </div>
+                <span class="knob-reading" id="val-amp-bass">+3dB</span>
+              </div>
+              <div class="knob-cell">
+                <span class="knob-label-text">Mid</span>
+                <div class="knob-wheel amp-knob" id="amp-knob-mid" data-min="-15" data-max="15" data-val="-2">
+                  <div class="knob-pointer-line"></div>
+                </div>
+                <span class="knob-reading" id="val-amp-mid">-2dB</span>
+              </div>
               <div class="knob-cell">
                 <span class="knob-label-text">Treble</span>
                 <div class="knob-wheel amp-knob" id="amp-knob-treble" data-min="-15" data-max="15" data-val="2">
@@ -2188,6 +2237,13 @@
                   <div class="knob-pointer-line"></div>
                 </div>
                 <span class="knob-reading" id="val-amp-presence">+3dB</span>
+              </div>
+              <div class="knob-cell">
+                <span class="knob-label-text">Amp Mast</span>
+                <div class="knob-wheel amp-knob" id="amp-knob-master" data-min="0" data-max="100" data-val="75">
+                  <div class="knob-pointer-line"></div>
+                </div>
+                <span class="knob-reading" id="val-amp-master">75%</span>
               </div>
               <div class="knob-cell">
                 <span class="knob-label-text">Pwr Sag</span>
@@ -2223,15 +2279,6 @@
                   <div class="knob-pointer-line"></div>
                 </div>
                 <span class="knob-reading" id="val-amp-rev-mix">25%</span>
-              </div>
-              <div class="knob-cell" style="justify-content:center; gap:3px;">
-                <span class="knob-label-text">Vis Mode</span>
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:2px; width:100%;">
-                  <button class="player-mini-btn amp-vis-btn active" data-mode="chladni" type="button" style="width:100%;">CHL</button>
-                  <button class="player-mini-btn amp-vis-btn" data-mode="spiral" type="button" style="width:100%;">PRT</button>
-                  <button class="player-mini-btn amp-vis-btn" data-mode="waterfall" type="button" style="width:100%;">WTF</button>
-                  <button class="player-mini-btn amp-vis-btn" data-mode="crt" type="button" style="width:100%;">CRT</button>
-                </div>
               </div>
             </div>
           </div>
@@ -2343,6 +2390,29 @@
     </div>
 
   </div>
+
+    <!-- Resizable Precision Tuner Modal for AMP -->
+    <div id="amp-tuner-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.72); z-index:960; align-items:center; justify-content:center;">
+      <div id="amp-tuner-box" style="width:310px; height:290px; min-width:230px; min-height:215px; max-width:92vw; max-height:86vh; background:#050505; border:1px solid var(--border-silver); padding:8px; display:flex; flex-direction:column; gap:6px; resize:both; overflow:hidden; position:relative;">
+        <div class="module-head" style="margin-bottom:0; flex-shrink:0;">
+          <span class="module-title-text">CHROMATIC PRECISION TUNER</span>
+          <div style="display:flex; align-items:center; gap:5px;">
+            <span id="amp-tuner-cents" style="font-family:var(--font-mono); font-size:7.5px; color:#888;">IDLE</span>
+            <button id="btn-close-amp-tuner" class="player-mini-btn" type="button" style="width:20px;">&times;</button>
+          </div>
+        </div>
+        <div style="flex:1; min-height:0; position:relative; background:#000; border:1px solid var(--border-mid);">
+          <canvas id="amp-tuner-dial-canvas" width="290" height="210" style="width:100%; height:100%; display:block;"></canvas>
+        </div>
+        <div class="pitch-banner" style="flex-shrink:0;">
+          <div>
+            <div class="pitch-hz-val" id="amp-tuner-hz">-- Hz</div>
+            <div class="pitch-cents-info" style="font-size:7px; color:#777;">GREEN: IN TUNE &bull; BLUE: CLOSE &bull; RED: OFF &bull; PURPLE: FAR</div>
+          </div>
+          <div class="pitch-note-pill" id="amp-tuner-note">--</div>
+        </div>
+      </div>
+    </div>
 
     <!-- Compact Modal for Pasting Extra Effect Code Blocks -->
     <div id="fx-code-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:950; align-items:center; justify-content:center;">
@@ -7166,6 +7236,7 @@
           if (hudSub) hudSub.textContent = tabName === 'amp' ? 'AMP STANDBY (CLICK ENGAGE LIVE AMP)' : 'Y-Glide: 20 Hz — 20,000 Hz';
           if (tabName === 'amp') {
             document.querySelectorAll('.amp-vis-btn').forEach(x => x.classList.toggle('active', x.dataset.mode === currentMode));
+            if (typeof renderAmpTunerDial === 'function') renderAmpTunerDial(0, null, 0, false);
             if (typeof renderAmpFreqGateCanvas === 'function') renderAmpFreqGateCanvas();
           }
         }
@@ -7187,8 +7258,13 @@
       let ampGateEnabled = true;
       let ampMicOnAxis = true;
       let ampPreGainVal = 65;
+      let ampOd1Val = 0;
+      let ampOd2Val = 0;
+      let ampDistVal = 0;
       let ampBiasVal = 25;
       let ampMasterVal = 75;
+      let ampTunerModalOpen = false;
+      let ampAutoEngagedForTuner = false;
       let ampTrimDb = 0;
       let ampGateThreshDb = -55;
       let ampGateRelMs = 120;
@@ -7202,6 +7278,7 @@
 
       let ampTrimNode, ampSplitter, ampMerger, ampInputAnalyser;
       let ampGateProcessor, ampGateGainNode, ampGateHpf1, ampGateHpf2, ampGateLpf1, ampGateLpf2;
+      let ampOd1Node, ampOd2Node, ampDistNode;
       let ampPreGainNode, ampShaperNode, ampBrightFilter;
       let ampBassFilter, ampMidFilter, ampTrebleFilter, ampPresenceFilter;
       let ampSagComp, ampCabConvolver, ampCabDry, ampCabWet, ampMicFilter, ampMasterGain;
@@ -7409,6 +7486,42 @@
         ampGateLpf2.Q.setValueAtTime(0.707, now);
         applyAmpSpectralGateFilters();
 
+        const buildDriveStageCurve = (amount, stageType) => {
+          const n = 2048;
+          const curve = new Float32Array(n);
+          const amt = Math.max(0, Math.min(100, amount || 0)) / 100;
+          if (amt <= 0.001) {
+            for (let i = 0; i < n; i++) curve[i] = (i * 2) / n - 1;
+            return curve;
+          }
+          for (let i = 0; i < n; i++) {
+            const x = (i * 2) / n - 1;
+            if (stageType === 'od1') {
+              const g = 1 + amt * 9;
+              curve[i] = Math.tanh((x + 0.08 * amt) * g) - Math.tanh(0.08 * amt * g) * 0.4;
+            } else if (stageType === 'od2') {
+              const g = 1 + amt * 16;
+              curve[i] = Math.tanh(x * g) * 0.92 + Math.sin(x * Math.PI * 0.5) * 0.08;
+            } else {
+              const g = 1 + amt * 36;
+              const s = x * g;
+              curve[i] = (Math.abs(s) > 0.65 ? Math.sign(s) * (0.65 + Math.tanh((Math.abs(s) - 0.65) * 1.4) * 0.35) : s) * 0.95;
+            }
+          }
+          return curve;
+        };
+
+        ampOd1Node = audioCtx.createWaveShaper();
+        ampOd1Node.oversample = '2x';
+        ampOd1Node.curve = buildDriveStageCurve(ampOd1Val, 'od1');
+        ampOd2Node = audioCtx.createWaveShaper();
+        ampOd2Node.oversample = '2x';
+        ampOd2Node.curve = buildDriveStageCurve(ampOd2Val, 'od2');
+        ampDistNode = audioCtx.createWaveShaper();
+        ampDistNode.oversample = '2x';
+        ampDistNode.curve = buildDriveStageCurve(ampDistVal, 'dist');
+        window.__buildAmpDriveStageCurve = buildDriveStageCurve;
+
         ampPreGainNode = audioCtx.createGain();
         ampPreGainNode.gain.setValueAtTime(1 + (ampPreGainVal / 100) * 10, now);
 
@@ -7482,7 +7595,7 @@
         ampRevWet.gain.setValueAtTime(0.25, now);
 
         ampOutputBus = audioCtx.createGain();
-        ampOutputBus.gain.setValueAtTime(activeTab === 'amp' ? 1.0 : 0.0, now);
+        ampOutputBus.gain.setValueAtTime((activeTab === 'amp' && !ampTunerModalOpen) ? 1.0 : 0.0, now);
 
         // Wire Amp Chain
         ampTrimNode.connect(ampInputAnalyser);
@@ -7495,7 +7608,10 @@
         ampGateHpf1.connect(ampGateHpf2);
         ampGateHpf2.connect(ampGateLpf1);
         ampGateLpf1.connect(ampGateLpf2);
-        ampGateLpf2.connect(ampPreGainNode);
+        ampGateLpf2.connect(ampOd1Node);
+        ampOd1Node.connect(ampOd2Node);
+        ampOd2Node.connect(ampDistNode);
+        ampDistNode.connect(ampPreGainNode);
         ampPreGainNode.connect(ampShaperNode);
         ampShaperNode.connect(ampBrightFilter);
         ampBrightFilter.connect(ampBassFilter);
@@ -7606,7 +7722,7 @@
           ampSource.connect(ampTrimNode);
           ampEngaged = true;
           isAudioRunning = true;
-          if (ampOutputBus) ampOutputBus.gain.setTargetAtTime(1.0, audioCtx.currentTime, 0.02);
+          if (ampOutputBus) ampOutputBus.gain.setTargetAtTime(ampTunerModalOpen ? 0.0 : 1.0, audioCtx.currentTime, 0.02);
           if (btn) { btn.classList.add('active'); btn.textContent = 'AMP LIVE (DISENGAGE)'; }
           if (statusEl) statusEl.textContent = 'AMP STACK LIVE';
 
@@ -7748,10 +7864,182 @@
         gctx.fillText(`HPF CUT: ${formatGateHz(ampGateLowHz)}`, 5, (h - botY) > 13 ? botY + 3 : botY - 4);
       }
 
+      let ampTunerTimeBuf = null;
+      let ampTunerSmoothHz = 0;
+      let ampTunerLastActiveMs = 0;
+
+      function getAmpTunerColor(absCents) {
+        const d = Math.max(0, Math.min(50, absCents));
+        const lerpRGB = (c1, c2, t) => [
+          Math.round(c1[0] + (c2[0] - c1[0]) * t),
+          Math.round(c1[1] + (c2[1] - c1[1]) * t),
+          Math.round(c1[2] + (c2[2] - c1[2]) * t)
+        ];
+        const GREEN  = [34, 255, 102]; // 0..5c: acceptable in-tune zone
+        const BLUE   = [45, 140, 255]; // ~18c: slightly off
+        const RED    = [255, 46, 76];  // ~34c: moderately off
+        const PURPLE = [168, 50, 255]; // 50c: furthest off
+
+        let rgb;
+        if (d <= 5) {
+          rgb = GREEN;
+        } else if (d <= 18) {
+          rgb = lerpRGB(GREEN, BLUE, (d - 5) / 13);
+        } else if (d <= 34) {
+          rgb = lerpRGB(BLUE, RED, (d - 18) / 16);
+        } else {
+          rgb = lerpRGB(RED, PURPLE, (d - 34) / 16);
+        }
+        return `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+      }
+
+      function detectAmpPitchHz(buf, sampleRate) {
+        const n = buf.length;
+        let rmsSum = 0;
+        for (let i = 0; i < n; i++) rmsSum += buf[i] * buf[i];
+        const rms = Math.sqrt(rmsSum / n);
+        if (rms < 0.008) return 0;
+
+        const minLag = Math.max(8, Math.floor(sampleRate / 1200));
+        const maxLag = Math.min(n >> 1, Math.ceil(sampleRate / 45));
+        const nsdf = new Float32Array(maxLag + 1);
+        let maxNsdf = -1;
+
+        for (let tau = minLag; tau <= maxLag; tau++) {
+          let acf = 0;
+          let m = 0;
+          const limit = n - tau;
+          for (let i = 0; i < limit; i++) {
+            const x1 = buf[i];
+            const x2 = buf[i + tau];
+            acf += x1 * x2;
+            m += x1 * x1 + x2 * x2;
+          }
+          const val = m > 1e-9 ? (2 * acf) / m : 0;
+          nsdf[tau] = val;
+          if (val > maxNsdf) maxNsdf = val;
+        }
+        if (maxNsdf < 0.48) return 0;
+
+        const thresh = maxNsdf * 0.86;
+        let bestTau = -1;
+        for (let tau = minLag + 1; tau < maxLag; tau++) {
+          if (nsdf[tau] >= thresh && nsdf[tau] >= nsdf[tau - 1] && nsdf[tau] >= nsdf[tau + 1]) {
+            bestTau = tau;
+            break;
+          }
+        }
+        if (bestTau < 0) return 0;
+
+        const y0 = nsdf[bestTau - 1], y1 = nsdf[bestTau], y2 = nsdf[bestTau + 1];
+        const denom = y0 - 2 * y1 + y2;
+        const shift = denom !== 0 ? Math.max(-0.5, Math.min(0.5, 0.5 * (y0 - y2) / denom)) : 0;
+        const refinedTau = bestTau + shift;
+        return refinedTau > 0 ? sampleRate / refinedTau : 0;
+      }
+
+      function renderAmpTunerDial(hz, pitch, cents, isActive) {
+        const c = document.getElementById('amp-tuner-dial-canvas');
+        if (!c) return;
+        const cw = c.clientWidth || 290;
+        const ch = c.clientHeight || 210;
+        if (c.width !== cw || c.height !== ch) {
+          c.width = cw;
+          c.height = ch;
+        }
+        const tctx = c.getContext('2d');
+        const w = c.width, h = c.height;
+        tctx.fillStyle = '#000000';
+        tctx.fillRect(0, 0, w, h);
+
+        const cx = w * 0.5;
+        const cy = h * 0.54;
+        const rad = Math.max(36, Math.min(w, h) * 0.34);
+        const absCents = Math.abs(cents);
+        const col = isActive ? getAmpTunerColor(absCents) : '#3a3a3a';
+        const inTune = isActive && absCents <= 5;
+        const orbitR = rad + Math.max(8, rad * 0.14);
+
+        // Clean outer gauge arc (-75 deg .. +75 deg around top-center)
+        const arcSpan = Math.PI * 0.44;
+        const aMin = -Math.PI / 2 - arcSpan;
+        const aMax = -Math.PI / 2 + arcSpan;
+        tctx.strokeStyle = '#242424';
+        tctx.lineWidth = 1.5;
+        tctx.beginPath();
+        tctx.arc(cx, cy, orbitR, aMin, aMax);
+        tctx.stroke();
+
+        // Scale ticks (-50c, -25c, 0c top-center, +25c, +50c)
+        [-1, -0.5, 0, 0.5, 1].forEach(frac => {
+          const ang = -Math.PI / 2 + frac * arcSpan;
+          const isCenter = frac === 0;
+          const rIn = orbitR - (isCenter ? 4 : 2.5);
+          const rOut = orbitR + (isCenter ? 6 : 3);
+          tctx.strokeStyle = isCenter ? (inTune ? '#22ff66' : '#888888') : '#444444';
+          tctx.lineWidth = isCenter ? 2 : 1;
+          tctx.beginPath();
+          tctx.moveTo(cx + Math.cos(ang) * rIn, cy + Math.sin(ang) * rIn);
+          tctx.lineTo(cx + Math.cos(ang) * rOut, cy + Math.sin(ang) * rOut);
+          tctx.stroke();
+        });
+
+        // Main Circle Ring
+        tctx.strokeStyle = col;
+        tctx.lineWidth = inTune ? 3 : 2;
+        tctx.beginPath();
+        tctx.arc(cx, cy, rad, 0, Math.PI * 2);
+        tctx.stroke();
+
+        // Orbiting Gauge Dot (-50c left .. 0c exact top-center .. +50c right)
+        if (isActive) {
+          const clampedCents = Math.max(-50, Math.min(50, cents));
+          const angle = -Math.PI / 2 + (clampedCents / 50) * arcSpan;
+          const dx = cx + Math.cos(angle) * orbitR;
+          const dy = cy + Math.sin(angle) * orbitR;
+          const dotR = Math.max(4, Math.min(6.5, rad * 0.085));
+
+          tctx.fillStyle = inTune ? 'rgba(34, 255, 102, 0.25)' : 'rgba(255, 255, 255, 0.12)';
+          tctx.beginPath();
+          tctx.arc(dx, dy, dotR * 1.9, 0, Math.PI * 2);
+          tctx.fill();
+
+          tctx.fillStyle = col;
+          tctx.beginPath();
+          tctx.arc(dx, dy, dotR, 0, Math.PI * 2);
+          tctx.fill();
+        }
+
+        // Auto-fit Note Name & Frequency inside the circle so long labels never overflow
+        const maxInnerW = rad * 1.56;
+        const noteTxt = isActive && pitch ? pitch.label : '--';
+        let noteFontPx = Math.round(rad * 0.56);
+        tctx.font = `800 ${noteFontPx}px "Syne", sans-serif`;
+        while (noteFontPx > 12 && tctx.measureText(noteTxt).width > maxInnerW) {
+          noteFontPx -= 1;
+          tctx.font = `800 ${noteFontPx}px "Syne", sans-serif`;
+        }
+        tctx.fillStyle = isActive ? col : '#666666';
+        tctx.textAlign = 'center';
+        tctx.textBaseline = 'middle';
+        tctx.fillText(noteTxt, cx, cy - rad * 0.12);
+
+        const hzTxt = isActive && hz > 0 ? `${hz.toFixed(1)} Hz` : '-- Hz';
+        let hzFontPx = Math.max(9, Math.round(rad * 0.22));
+        tctx.font = `700 ${hzFontPx}px "JetBrains Mono", monospace`;
+        while (hzFontPx > 8 && tctx.measureText(hzTxt).width > maxInnerW) {
+          hzFontPx -= 1;
+          tctx.font = `700 ${hzFontPx}px "JetBrains Mono", monospace`;
+        }
+        tctx.fillStyle = isActive ? '#d9d9d9' : '#555555';
+        tctx.fillText(hzTxt, cx, cy + rad * 0.34);
+      }
+
       function updateAmpTelemetry() {
         const led = document.getElementById('amp-clip-led');
         if (led) led.classList.toggle('clip', performance.now() < ampClipHoldUntil);
         if (!ampEngaged || !ampInputAnalyser || !audioCtx) {
+          renderAmpTunerDial(0, null, 0, false);
           renderAmpFreqGateCanvas(null);
           return;
         }
@@ -7759,27 +8047,46 @@
         const bins = new Uint8Array(ampInputAnalyser.frequencyBinCount);
         ampInputAnalyser.getByteFrequencyData(bins);
         renderAmpFreqGateCanvas(bins);
-        const binHz = audioCtx.sampleRate / ampInputAnalyser.fftSize;
-        const minB = Math.max(2, Math.floor(40 / binHz));
-        const maxB = Math.min(bins.length - 2, Math.floor(1400 / binHz));
-        let pBin = -1, pVal = 18;
-        for (let i = minB; i <= maxB; i++) {
-          if (bins[i] > pVal) { pVal = bins[i]; pBin = i; }
+
+        if (!ampTunerTimeBuf || ampTunerTimeBuf.length !== ampInputAnalyser.fftSize) {
+          ampTunerTimeBuf = new Float32Array(ampInputAnalyser.fftSize);
         }
-        if (pBin > 0) {
-          const prev = bins[pBin - 1], curr = bins[pBin], next = bins[pBin + 1];
-          const denom = prev - 2 * curr + next;
-          const shift = denom !== 0 ? Math.max(-0.5, Math.min(0.5, 0.5 * (prev - next) / denom)) : 0;
-          const f = (pBin + shift) * binHz;
+        ampInputAnalyser.getFloatTimeDomainData(ampTunerTimeBuf);
+        const rawHz = detectAmpPitchHz(ampTunerTimeBuf, audioCtx.sampleRate);
+
+        const hzEl = document.getElementById('amp-tuner-hz');
+        const noteEl = document.getElementById('amp-tuner-note');
+        const centsEl = document.getElementById('amp-tuner-cents');
+        const nowMs = performance.now();
+
+        if (rawHz > 0) {
+          if (ampTunerSmoothHz > 0 && Math.abs(Math.log2(rawHz / ampTunerSmoothHz)) < 0.08) {
+            ampTunerSmoothHz = ampTunerSmoothHz * 0.72 + rawHz * 0.28;
+          } else {
+            ampTunerSmoothHz = rawHz;
+          }
+          ampTunerLastActiveMs = nowMs;
+          const f = ampTunerSmoothHz;
+          const midiFloat = 69 + 12 * Math.log2(f / 440);
+          const midiRound = Math.round(midiFloat);
+          const exactCents = (midiFloat - midiRound) * 100;
           const pitch = midiToPitch(freqToMidi(f));
-          const hzEl = document.getElementById('amp-tuner-hz');
-          const noteEl = document.getElementById('amp-tuner-note');
-          const centsEl = document.getElementById('amp-tuner-cents');
-          const needleEl = document.getElementById('amp-tuner-needle');
-          if (hzEl) hzEl.textContent = `${f.toFixed(1)} Hz`;
-          if (noteEl) noteEl.textContent = pitch.label;
-          if (centsEl) centsEl.textContent = `${pitch.cents >= 0 ? '+' : ''}${pitch.cents} CENTS`;
-          if (needleEl) needleEl.style.left = Math.max(0, Math.min(100, 50 + pitch.cents)) + '%';
+          const col = getAmpTunerColor(Math.abs(exactCents));
+          const inTune = Math.abs(exactCents) <= 5;
+
+          renderAmpTunerDial(f, pitch, exactCents, true);
+          if (hzEl) { hzEl.textContent = `${f.toFixed(1)} Hz`; hzEl.style.color = col; }
+          if (noteEl) { noteEl.textContent = pitch.label; noteEl.style.color = col; noteEl.style.borderColor = col; }
+          if (centsEl) {
+            centsEl.textContent = inTune ? 'IN TUNE (0c)' : `${exactCents >= 0 ? '+' : ''}${Math.round(exactCents)} CENTS`;
+            centsEl.style.color = col;
+          }
+        } else if (nowMs - ampTunerLastActiveMs > 450) {
+          ampTunerSmoothHz = 0;
+          renderAmpTunerDial(0, null, 0, false);
+          if (hzEl) { hzEl.textContent = '-- Hz'; hzEl.style.color = ''; }
+          if (noteEl) { noteEl.textContent = '--'; noteEl.style.color = ''; noteEl.style.borderColor = ''; }
+          if (centsEl) { centsEl.textContent = 'IDLE'; centsEl.style.color = ''; }
         }
       }
 
@@ -7814,6 +8121,9 @@
         setAmpKnob('amp-knob-gate-thresh', p.gateThr);
         setAmpKnob('amp-knob-gate-rel', p.gateRel);
         setAmpKnob('amp-knob-pregain', p.preGain);
+        setAmpKnob('amp-knob-od1', p.od1 ?? 0);
+        setAmpKnob('amp-knob-od2', p.od2 ?? 0);
+        setAmpKnob('amp-knob-dist', p.dist ?? 0);
         setAmpKnob('amp-knob-bias', p.bias);
         setAmpKnob('amp-knob-master', p.master);
         setAmpKnob('amp-knob-bass', p.bass);
@@ -10249,6 +10559,18 @@
               ampPreGainVal = v;
               document.getElementById('val-amp-pregain').textContent = `${Math.round(v)}%`;
               if (ampPreGainNode && audioCtx) ampPreGainNode.gain.setTargetAtTime(1 + (v / 100) * 10, now, 0.02);
+            } else if (knob.id === 'amp-knob-od1') {
+              ampOd1Val = v;
+              document.getElementById('val-amp-od1').textContent = `${Math.round(v)}%`;
+              if (ampOd1Node && window.__buildAmpDriveStageCurve) ampOd1Node.curve = window.__buildAmpDriveStageCurve(v, 'od1');
+            } else if (knob.id === 'amp-knob-od2') {
+              ampOd2Val = v;
+              document.getElementById('val-amp-od2').textContent = `${Math.round(v)}%`;
+              if (ampOd2Node && window.__buildAmpDriveStageCurve) ampOd2Node.curve = window.__buildAmpDriveStageCurve(v, 'od2');
+            } else if (knob.id === 'amp-knob-dist') {
+              ampDistVal = v;
+              document.getElementById('val-amp-dist').textContent = `${Math.round(v)}%`;
+              if (ampDistNode && window.__buildAmpDriveStageCurve) ampDistNode.curve = window.__buildAmpDriveStageCurve(v, 'dist');
             } else if (knob.id === 'amp-knob-bias') {
               ampBiasVal = v;
               document.getElementById('val-amp-bias').textContent = `${Math.round(v)}%`;
@@ -10298,6 +10620,9 @@
               'amp-knob-gate-thresh': () => document.getElementById('val-amp-gate-thresh').textContent = `${Math.round(v)}dB`,
               'amp-knob-gate-rel': () => document.getElementById('val-amp-gate-rel').textContent = `${Math.round(v)}ms`,
               'amp-knob-pregain': () => document.getElementById('val-amp-pregain').textContent = `${Math.round(v)}%`,
+              'amp-knob-od1': () => { ampOd1Val = v; document.getElementById('val-amp-od1').textContent = `${Math.round(v)}%`; if (ampOd1Node && window.__buildAmpDriveStageCurve) ampOd1Node.curve = window.__buildAmpDriveStageCurve(v, 'od1'); },
+              'amp-knob-od2': () => { ampOd2Val = v; document.getElementById('val-amp-od2').textContent = `${Math.round(v)}%`; if (ampOd2Node && window.__buildAmpDriveStageCurve) ampOd2Node.curve = window.__buildAmpDriveStageCurve(v, 'od2'); },
+              'amp-knob-dist': () => { ampDistVal = v; document.getElementById('val-amp-dist').textContent = `${Math.round(v)}%`; if (ampDistNode && window.__buildAmpDriveStageCurve) ampDistNode.curve = window.__buildAmpDriveStageCurve(v, 'dist'); },
               'amp-knob-bias': () => document.getElementById('val-amp-bias').textContent = `${Math.round(v)}%`,
               'amp-knob-master': () => document.getElementById('val-amp-master').textContent = `${Math.round(v)}%`,
               'amp-knob-bass': () => document.getElementById('val-amp-bass').textContent = `${v >= 0 ? '+' : ''}${Math.round(v)}dB`,
@@ -10316,6 +10641,43 @@
 
         document.getElementById('btn-amp-engage')?.addEventListener('click', toggleLiveAmp);
         document.getElementById('btn-amp-refresh-dev')?.addEventListener('click', refreshAmpInputDevices);
+        const ampTunerModal = document.getElementById('amp-tuner-modal');
+        const ampTunerBox = document.getElementById('amp-tuner-box');
+        const openAmpTunerModal = () => {
+          ampTunerModalOpen = true;
+          if (ampOutputBus && audioCtx) {
+            ampOutputBus.gain.cancelScheduledValues(audioCtx.currentTime);
+            ampOutputBus.gain.setValueAtTime(0.0, audioCtx.currentTime);
+          }
+          if (!ampEngaged) {
+            ampAutoEngagedForTuner = true;
+            toggleLiveAmp();
+          }
+          if (ampTunerModal) ampTunerModal.style.display = 'flex';
+          requestAnimationFrame(() => renderAmpTunerDial(0, null, 0, false));
+        };
+        const closeAmpTunerModal = () => {
+          ampTunerModalOpen = false;
+          if (ampTunerModal) ampTunerModal.style.display = 'none';
+          if (ampAutoEngagedForTuner) {
+            ampAutoEngagedForTuner = false;
+            if (ampEngaged) toggleLiveAmp();
+          } else if (ampEngaged && ampOutputBus && audioCtx) {
+            ampOutputBus.gain.setTargetAtTime(activeTab === 'amp' ? 1.0 : 0.0, audioCtx.currentTime, 0.02);
+          }
+        };
+        document.getElementById('btn-amp-open-tuner')?.addEventListener('click', openAmpTunerModal);
+        document.getElementById('btn-close-amp-tuner')?.addEventListener('click', closeAmpTunerModal);
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && ampTunerModalOpen) closeAmpTunerModal();
+        });
+        if (ampTunerBox && typeof ResizeObserver !== 'undefined') {
+          new ResizeObserver(() => {
+            if (ampTunerModal && ampTunerModal.style.display === 'flex') {
+              renderAmpTunerDial(ampTunerSmoothHz, ampTunerSmoothHz > 0 ? midiToPitch(freqToMidi(ampTunerSmoothHz)) : null, ampTunerSmoothHz > 0 ? ((69 + 12 * Math.log2(ampTunerSmoothHz / 440)) - Math.round(69 + 12 * Math.log2(ampTunerSmoothHz / 440))) * 100 : 0, ampTunerSmoothHz > 0);
+            }
+          }).observe(ampTunerBox);
+        }
         document.querySelectorAll('.amp-ch-btn').forEach(b => {
           b.addEventListener('click', () => {
             document.querySelectorAll('.amp-ch-btn').forEach(x => x.classList.remove('active'));
@@ -10393,7 +10755,8 @@
               ampGateLowHz = Math.max(20, Math.min(ampGateHighHz * 0.85, hz));
             }
             applyAmpSpectralGateFilters();
-            renderAmpFreqGateCanvas();
+            renderAmpTunerDial(0, null, 0, false);
+        renderAmpFreqGateCanvas();
           };
           gateCanvas.addEventListener('pointerdown', (e) => {
             const rect = gateCanvas.getBoundingClientRect();
@@ -10416,8 +10779,10 @@
           ampGateLowHz = 20;
           ampGateHighHz = 20000;
           applyAmpSpectralGateFilters();
-          renderAmpFreqGateCanvas();
+          renderAmpTunerDial(0, null, 0, false);
+        renderAmpFreqGateCanvas();
         });
+        renderAmpTunerDial(0, null, 0, false);
         renderAmpFreqGateCanvas();
         document.getElementById('amp-preset-select')?.addEventListener('change', (e) => applyAmpPreset(e.target.value));
         document.getElementById('btn-amp-save-preset')?.addEventListener('click', () => {
@@ -10425,7 +10790,7 @@
           const name = (nameIn ? nameIn.value.trim() : '') || `AMP ${new Date().toLocaleTimeString()}`;
           let userBank = {};
           try { userBank = JSON.parse(localStorage.getItem('jarr_amp_presets') || '{}'); } catch (_) {}
-          userBank[name] = { voicing: ampVoicing, cab: ampCabType, trim: ampTrimDb, gateThr: ampGateThreshDb, gateRel: ampGateRelMs, gateOn: ampGateEnabled, preGain: ampPreGainVal, bias: ampBiasVal, bright: ampBrightOn, master: ampMasterVal, bass: parseFloat(document.getElementById('amp-knob-bass').dataset.val), mid: parseFloat(document.getElementById('amp-knob-mid').dataset.val), treble: parseFloat(document.getElementById('amp-knob-treble').dataset.val), presence: parseFloat(document.getElementById('amp-knob-presence').dataset.val), sag: parseFloat(document.getElementById('amp-knob-sag').dataset.val), axis: ampMicOnAxis, dlyMs: parseFloat(document.getElementById('amp-knob-dly-time').dataset.val), dlyFb: parseFloat(document.getElementById('amp-knob-dly-fb').dataset.val), dlyMix: parseFloat(document.getElementById('amp-knob-dly-mix').dataset.val), revMix: parseFloat(document.getElementById('amp-knob-rev-mix').dataset.val) };
+          userBank[name] = { voicing: ampVoicing, cab: ampCabType, trim: ampTrimDb, gateThr: ampGateThreshDb, gateRel: ampGateRelMs, gateOn: ampGateEnabled, preGain: ampPreGainVal, od1: ampOd1Val, od2: ampOd2Val, dist: ampDistVal, bias: ampBiasVal, bright: ampBrightOn, master: ampMasterVal, bass: parseFloat(document.getElementById('amp-knob-bass').dataset.val), mid: parseFloat(document.getElementById('amp-knob-mid').dataset.val), treble: parseFloat(document.getElementById('amp-knob-treble').dataset.val), presence: parseFloat(document.getElementById('amp-knob-presence').dataset.val), sag: parseFloat(document.getElementById('amp-knob-sag').dataset.val), axis: ampMicOnAxis, dlyMs: parseFloat(document.getElementById('amp-knob-dly-time').dataset.val), dlyFb: parseFloat(document.getElementById('amp-knob-dly-fb').dataset.val), dlyMix: parseFloat(document.getElementById('amp-knob-dly-mix').dataset.val), revMix: parseFloat(document.getElementById('amp-knob-rev-mix').dataset.val) };
           try { localStorage.setItem('jarr_amp_presets', JSON.stringify(userBank)); } catch (_) {}
           if (nameIn) nameIn.value = '';
           refreshAmpPresetDropdown();
